@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-27T16:20:43.473Z",
+  "generated_at": "2026-11-28T15:13:41.799Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-46032784289",
-  "source_commit": "9d744152b99b92e4f5802b87ba525ec25070b5a9",
+  "run_id": "gh-46158738056",
+  "source_commit": "2ca56557cae09bcab1ff520716f4f7987ba22da4",
   "targets": [
     {
       "slug": "trust-center",
@@ -73,7 +73,7 @@
         "NC-PR-07"
       ],
       "result": "pass",
-      "observed": "CSP present; script-src hash-pinned; frame-ancestors set; 396 chars",
+      "observed": "CSP present; script-src hash-pinned; frame-ancestors set; 424 chars",
       "expected": "Content-Security-Policy present with hash-pinned or self-only script-src",
       "source_url": "https://nimbus-ai-demos.vercel.app"
     },
@@ -92,9 +92,9 @@
       "control_ids": [
         "NC-ID-07"
       ],
-      "result": "warn",
-      "observed": "no security.txt published on Nimbus AI Assistants (sister site; disclosure channel is its GitHub repository)",
-      "expected": "security.txt at /.well-known/security.txt",
+      "result": "pass",
+      "observed": "security.txt has Contact; expires 2027-11-26T00:00:00.000Z",
+      "expected": "Contact present and Expires in the future",
       "source_url": "https://nimbus-ai-demos.vercel.app/.well-known/security.txt"
     },
     {
@@ -133,7 +133,7 @@
         "NC-GV-04"
       ],
       "result": "pass",
-      "observed": "8 policies; review age POL-01 104d, POL-02 91d, POL-03 170d, POL-04 144d, POL-05 192d, POL-06 116d, POL-07 87d, POL-08 184d (window 365d)",
+      "observed": "8 policies; review age POL-01 105d, POL-02 92d, POL-03 171d, POL-04 145d, POL-05 193d, POL-06 117d, POL-07 88d, POL-08 185d (window 365d)",
       "expected": "every policy reviewed inside its review window"
     },
     {
@@ -202,7 +202,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-11-27T16:20:43.473Z with 19 checks",
+      "observed": "evidence job ran at 2026-11-28T15:13:41.799Z with 19 checks",
       "expected": "daily run recorded"
     }
   ]
