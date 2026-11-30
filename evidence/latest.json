@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-29T15:15:52.749Z",
+  "generated_at": "2026-11-30T18:41:06.417Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-46277412181",
-  "source_commit": "b97ce1b9f26c64425a653f199ff88689ac048062",
+  "run_id": "gh-46486966679",
+  "source_commit": "1cbb8c3227ab3ba1b77e49a4560c754a89a503d8",
   "targets": [
     {
       "slug": "trust-center",
@@ -133,7 +133,7 @@
         "NC-GV-04"
       ],
       "result": "pass",
-      "observed": "8 policies; review age POL-01 106d, POL-02 93d, POL-03 172d, POL-04 146d, POL-05 194d, POL-06 118d, POL-07 89d, POL-08 186d (window 365d)",
+      "observed": "8 policies; review age POL-01 107d, POL-02 94d, POL-03 173d, POL-04 147d, POL-05 195d, POL-06 119d, POL-07 90d, POL-08 187d (window 365d)",
       "expected": "every policy reviewed inside its review window"
     },
     {
@@ -141,8 +141,8 @@
       "control_ids": [
         "NC-ID-05"
       ],
-      "result": "pass",
-      "observed": "4 exceptions open; 0 expired; 0 expiring within 30 days",
+      "result": "warn",
+      "observed": "4 exceptions open; 0 expired; 1 expiring within 30 days",
       "expected": "no expired exceptions"
     },
     {
@@ -202,7 +202,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-11-29T15:15:52.749Z with 19 checks",
+      "observed": "evidence job ran at 2026-11-30T18:41:06.417Z with 19 checks",
       "expected": "daily run recorded"
     }
   ]
