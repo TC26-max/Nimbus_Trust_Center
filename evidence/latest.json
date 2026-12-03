@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-02T01:35:30.548Z",
+  "generated_at": "2026-12-03T06:33:29.811Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-46788422173",
-  "source_commit": "5296e99795bfefc87a06298f9410a7ca64bc33a2",
+  "run_id": "gh-47050907731",
+  "source_commit": "2e64e2cba9a1b42284f8d597de9294faf0954776",
   "targets": [
     {
       "slug": "trust-center",
@@ -133,7 +133,7 @@
         "NC-GV-04"
       ],
       "result": "pass",
-      "observed": "8 policies; review age POL-01 109d, POL-02 96d, POL-03 175d, POL-04 149d, POL-05 197d, POL-06 121d, POL-07 92d, POL-08 189d (window 365d)",
+      "observed": "8 policies; review age POL-01 110d, POL-02 97d, POL-03 176d, POL-04 150d, POL-05 198d, POL-06 122d, POL-07 93d, POL-08 190d (window 365d)",
       "expected": "every policy reviewed inside its review window"
     },
     {
@@ -202,7 +202,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-02T01:35:30.548Z with 19 checks",
+      "observed": "evidence job ran at 2026-12-03T06:33:29.811Z with 19 checks",
       "expected": "daily run recorded"
     }
   ]
