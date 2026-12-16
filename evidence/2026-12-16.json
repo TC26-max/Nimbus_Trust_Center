@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-16T02:01:22.135Z",
+  "generated_at": "2026-12-16T16:50:11.171Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-49697752391",
-  "source_commit": "f753c33b06511de2ec8c72df3c11770226f67f2e",
+  "run_id": "gh-49851165680",
+  "source_commit": "4e61748b94eff42da274f4751d86cdfa53d59ebc",
   "targets": [
     {
       "slug": "trust-center",
@@ -202,7 +202,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-16T02:01:22.135Z with 19 checks",
+      "observed": "evidence job ran at 2026-12-16T16:50:11.171Z with 19 checks",
       "expected": "daily run recorded"
     }
   ]
