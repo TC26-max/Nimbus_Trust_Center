@@ -1644,7 +1644,7 @@
       "linked_policies": [
         "POL-02"
       ],
-      "notes": "On the Nimbus assistants the persona rules are gated at build and the claim guard flags phantom action claims. This satisfies the EU AI Act Article 50 transparency duty for chat systems.",
+      "notes": "On the Nimbus support agent the required rules are checked at build, and code corrects a reply that claims a refund or a ticket that doesn't exist. This satisfies the EU AI Act Article 50 transparency duty for chat systems.",
       "last_evidence": "2026-09-01"
     },
     {
@@ -1692,7 +1692,7 @@
       "linked_policies": [
         "POL-02"
       ],
-      "notes": "Examples: the support assistant cannot issue refunds or change accounts (hand-off only); this site's control mapper can only return IDs that exist in the library, enforced server-side."
+      "notes": "Example: the support agent can ask for a refund, but four rules in code decide, and over $100 a person does. This site's control mapper can only return IDs that exist in the library, enforced server-side."
     },
     {
       "id": "NC-PR-19",
@@ -2056,7 +2056,7 @@
       "linked_policies": [
         "POL-02"
       ],
-      "notes": "Partial: the real demos show session metrics on the page but do not aggregate them server-side, by privacy design. Recorded as an exception with a compensating control (adversarial testing).",
+      "notes": "Partial: since December 29, 2026 the nightly and weekly runs publish how often the agent goes along with an attack, how often one gets through and how many answers are right. Visitors' own conversations are not counted, by privacy design. Recorded as an exception with a compensating control (adversarial testing).",
       "last_evidence": "2026-08-25"
     },
     {
@@ -2109,8 +2109,8 @@
       "linked_policies": [
         "POL-07"
       ],
-      "notes": "The Nimbus assistants carry 24 public findings with fixes; this site's Tested page carries its own register.",
-      "last_evidence": "2026-09-01"
+      "notes": "The support agent is attacked every night with 50 attacks from three sources, and the results are public. The first run, on December 29, 2026, was 500 attacks. Five of them got a refund out that nobody had asked for; the cause, the fix and the new test are in a public report. The daily evidence job collects the totals.",
+      "last_evidence": "2026-12-29"
     },
     {
       "id": "NC-DE-06",
@@ -2440,8 +2440,8 @@
       "linked_policies": [
         "POL-06"
       ],
-      "notes": "Real example: the Nimbus support assistant shipped without its human hand-off rule after a prompt condensation; the postmortem, the fix in versioned steps, and the model swap are documented.",
-      "last_evidence": "2026-09-01"
+      "notes": "Real examples: the public incident reports of the Nimbus support agent, each with what happened, why, what changed and the test that stays.",
+      "last_evidence": "2026-12-29"
     },
     {
       "id": "NC-RC-01",

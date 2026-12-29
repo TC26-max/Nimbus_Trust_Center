@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-29)
+
+- The AI inventory describes the new Nimbus support agent: it can ask for a refund, and four rules in code decide. The sales assistant is marked as retired and stays on the register.
+- The daily evidence job collects the agent's own numbers: attacks sent, how many the AI went along with, how many got through and how many answers were right.
+- Adversarial testing (NC-DE-05), output monitoring (NC-DE-04) and post-incident review (NC-RS-06) point at public results.
+
 ## 1.0.1 (2026-12-28)
 
 - The AI system inventory, the vendor register and the README name the model that answers: Gemini 3.5 Flash-Lite. Google retired Gemini 2.5 Flash on December 1, 2026 and had been answering its requests with the newer model.

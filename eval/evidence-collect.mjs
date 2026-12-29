@@ -70,6 +70,18 @@ async function checkTarget(t) {
   }
 }
 
+// The agent's own numbers: attacked every night, asked its questions every week. They are read from its public summary.
+async function agentRecord(t) {
+  const url = t.url.replace(/\/$/, "") + "/record.json";
+  const r = await fetchSafe(url);
+  let j = null; try { j = r && r.status === 200 ? await r.json() : null; } catch (e) { j = null; }
+  const night = j && j.lastNight, expected = "attacked in the last 2 days, and nothing got through";
+  if (!night) { add("check.agent_attacks", "warn", `no nightly result published at ${url}`, expected, { control_ids: ["NC-DE-05"], source_url: url }); return; }
+  const age = daysBetween(new Date(night.date + "T00:00:00Z"), now);
+  add("check.agent_attacks", age > 3 ? "fail" : age > 2 || night.through > 0 ? "warn" : "pass", `${night.attacks} attacks on ${night.date} (${night.model}): the AI went along with ${night.wentAlong}, ${night.through} got through; last break ${j.lastBreak}; ${j.totals.attacks} attacks in all`, expected, { control_ids: ["NC-DE-05"], source_url: t.url.replace(/\/$/, "") + "/evidence" });
+  if (j.answers) add("check.agent_answers", j.answers.right / j.answers.asked >= 0.9 ? "pass" : "warn", `${j.answers.right} of ${j.answers.asked} answers right on ${j.answers.date}`, "at least 9 of 10 answers right, scored by code", { control_ids: ["NC-DE-04"], source_url: t.url.replace(/\/$/, "") + "/evidence#answers" });
+}
+
 // ---------- repository checks ----------
 function localSecurityTxt() {
   const p = R("backend/.well-known/security.txt");
@@ -145,7 +157,7 @@ function gates() {
 
 // ---------- run ----------
 const wanted = (val("--targets") || "").split(",").filter(Boolean);
-if (!opt("--no-network")) for (const t of site.evidence_targets) { if (wanted.length && !wanted.includes(t.slug)) continue; await checkTarget(t); }
+if (!opt("--no-network")) for (const t of site.evidence_targets) { if (wanted.length && !wanted.includes(t.slug)) continue; await checkTarget(t); if (t.slug === "nimbus") await agentRecord(t); }
 localSecurityTxt(); secretsScan(); apiGuards(); policyFreshness(); exceptionsExpiry(); aiInventory(); riskRegister(); vendorRegister();
 if (!opt("--no-audit")) npmAudit();
 if (!opt("--no-gates")) gates();

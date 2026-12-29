@@ -2,7 +2,7 @@
 
 _Live at **https://nimbus-trust-center.vercel.app** · Privately built for demonstration and portfolio purposes only · v1.0.1_
 
-**Nimbus** is a fictional work-management SaaS company. This site is its trust center and, behind it, the governance, risk, and compliance control room that a small company would run in 2026: one control library crosswalked to four frameworks, an AI system inventory with runtime permissions and a kill switch, a daily evidence job, a risk register with one quantified scenario, a vendor register, and a board brief. The AI assistants it governs are real (the sister demo, Nimbus AI Assistants); the company is simulated, and every card says which is which.
+**Nimbus** is a fictional work-management SaaS company. This site is its trust center and, behind it, the governance, risk, and compliance control room that a small company would run in 2026: one control library crosswalked to four frameworks, an AI system inventory with runtime permissions and a kill switch, a daily evidence job, a risk register with one quantified scenario, a vendor register, and a board brief. The AI agent it governs is real (the sister demo, [Nimbus](https://nimbus-ai-demos.vercel.app), which is attacked every night); the company is simulated, and every card says which is which.
 
 Built AI-assisted; every control mapping, check, and number was specified, tested, and can be walked through under questioning. The **Tested** tab lists what broke and how each item is guarded.
 
@@ -16,7 +16,7 @@ Built AI-assisted; every control mapping, check, and number was specified, teste
 
 ## What is true, precisely
 
-- **Real:** the three Nimbus assistants and this site's control mapper, with their caps, limiter, disclosure rules, kill switch procedure, and no-transcript design; Google, Vercel, and GitHub as vendors with public trust centers; the evidence job, its bundles, and every check result; the build, the gates, the crosswalk logic, the hash-pinned CSP, the security.txt. 20 of the 54 controls are real.
+- **Real:** the Nimbus support agent, its voice input and this site's control mapper, with their caps, limiter, disclosure rules, kill switch procedure, and no-transcript design; Google, Vercel, and GitHub as vendors with public trust centers; the evidence job, its bundles, and every check result; the build, the gates, the crosswalk logic, the hash-pinned CSP, the security.txt. 20 of the 54 controls are real.
 - **Simulated:** Nimbus as a company (about 180 employees in Texas), its roles, policies, SOC 2 status, PCI attestation, four of seven vendors and all contract clauses, attestation dates for manual controls, risk ratings, and scenario inputs.
 - **Limits:** single maintainer (review is the author with AI assistance plus the gates); the limiter is per warm serverless instance; the mapper's keyword accuracy is measured in-sample; no integration with cloud APIs, an identity provider, device management, or ticketing. Those are named on the site, not faked.
 
@@ -60,6 +60,6 @@ Report a vulnerability through the security advisory form on this repository (li
 
 ## Companion project
 
-[Nimbus](https://nimbus-ai-demos.vercel.app): the AI assistants this site governs, live since June 2026, with their own public register of what broke and how it was fixed. Source: [Service_Agents_Demo](https://github.com/TC26-max/Service_Agents_Demo).
+[Nimbus](https://nimbus-ai-demos.vercel.app): the AI agent this site governs, live since June 2026, with a public record of what broke, how it was fixed and what happened in last night's attacks. Source: [Service_Agents_Demo](https://github.com/TC26-max/Service_Agents_Demo).
 
 > Nimbus is fictional; all company data is illustrative. Please do not enter real personal, customer, or payment information.
