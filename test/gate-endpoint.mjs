@@ -82,17 +82,17 @@ const realFetch = globalThis.fetch;
 
 // ---- model path with the provider mocked ----
 {
-  const { server, base } = await instance({ API_KEY: "test-key", PROVIDER: "gemini", CHAT_MODEL: "mock-model" }, "ai");
+  const { server, base } = await instance({ API_KEY: "test-key", PROVIDER: "gemini", CHAT_MODEL: "gemini-2.5-flash" }, "ai"); // a retired name left in the settings, on purpose
   captured = [];
   mockFetch(() => okJson(JSON.stringify({ proposals: [{ id: "NC-PR-06", rationale: "Encrypts in transit.", confidence: "high", extra: "dropped" }, { id: "NC-ZZ-99", rationale: "phantom", confidence: "high" }, { id: "nc-pr-08", rationale: "x".repeat(600), confidence: "sure" }] })));
   let r = await call(base, "/api/map", { body: { q: "Do you encrypt data in transit and at rest?" } });
-  check(r.status === 200 && r.json.method === "ai" && r.json.model === "mock-model", "model path answers with method ai");
+  check(r.status === 200 && r.json.method === "ai" && r.json.model === "gemini-3.5-flash-lite", "model path answers with method ai");
   check(r.json.proposals.every(p => IDS.has(p.id)) && !r.json.proposals.some(p => p.id === "NC-ZZ-99"), "unknown control ids from the model are dropped");
   check(r.json.proposals.every(p => !("extra" in p)) && r.json.proposals.every(p => p.rationale.length <= 220) && r.json.proposals.every(p => ["high", "medium", "low"].includes(p.confidence)), "extra fields dropped, rationale capped, confidence normalized");
   check(r.json.proposals.some(p => p.id === "NC-PR-08"), "ids are case-normalized before validation");
   const sent = captured[0].body;
   check(/untrusted data/i.test(sent.messages[1].content) && /<<<[\s\S]*>>>/.test(sent.messages[1].content), "question is wrapped and labelled untrusted data in the prompt");
-  check(sent.messages[0].content.includes("only ids that appear in CANDIDATES") && sent.extra_body && sent.extra_body.google.thinking_config.thinking_budget === 0, "system prompt restricts to candidates; reasoning budget disabled for Gemini");
+  check(sent.messages[0].content.includes("only ids that appear in CANDIDATES") && sent.model === "gemini-3.5-flash-lite" && !sent.extra_body && sent.temperature === undefined && sent.max_tokens >= 1024, "system prompt restricts to candidates; the retired model is replaced and Gemini 3 keeps its defaults");
   const cands = JSON.parse(sent.messages[1].content.split("CANDIDATES:\n")[1]);
   check(Array.isArray(cands) && cands.length <= 8 && cands.every(c => IDS.has(c.id)), "the model sees at most 8 real candidates, never the whole library");
   check(!sent.messages[1].content.includes("NC-ZZ-99"), "sanity: the prompt does not contain the phantom id");
@@ -118,7 +118,7 @@ const realFetch = globalThis.fetch;
   check(r.status === 503 && r.json.error === "provider_rate_limited" && !/SECRET-INTERNAL/.test(r.text), "provider rate limit is a fixed 503 without provider text");
 
   r = await call(base, "/api/health", { method: "GET" });
-  check(r.json.ok === true && r.json.mapper === "ai" && r.json.model === "mock-model", "health with a key reports ok true and the pinned model");
+  check(r.json.ok === true && r.json.mapper === "ai" && r.json.model === "gemini-3.5-flash-lite", "health with a key reports ok true and the model that answers");
   globalThis.fetch = realFetch;
   server.close();
 }

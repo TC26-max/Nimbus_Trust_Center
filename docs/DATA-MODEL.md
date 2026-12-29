@@ -45,7 +45,7 @@ Keys used: `csf` (NIST CSF 2.0), `cis` (CIS Controls v8.1), `soc2` (SOC 2 TSC), 
 { "systems": [ {
   "id": "AI-01", "name", "reality", "status": "production|internal|planned",
   "purpose", "plain", "users", "data_classes": ["public","customer-account","support-conversation"],
-  "vendor": "Google", "model": "gemini-2.5-flash", "hosting": "Vercel serverless",
+  "vendor": "Google", "model": "gemini-3.5-flash-lite", "hosting": "Vercel serverless",
   "runtime": [ { "action": "...", "allowed": true|false, "guard": "...", "approver": "...", "logged": true|false } ],
   "human_oversight": "...", "logging": "...", "kill_switch": "...",
   "owner_role", "review_cadence_days": 180, "last_reviewed": "2026-09-13",

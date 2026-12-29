@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { currentModels } from "../lib/models.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let VERSION = "dev";
@@ -19,7 +20,7 @@ export default function handler(req, res) {
     ok: keySet,
     version: VERSION,
     provider: (process.env.PROVIDER || "gemini").toLowerCase(),
-    model: keySet ? ((process.env.CHAT_MODEL || "").split(",")[0] || null) : null,
+    model: keySet ? (currentModels(process.env.CHAT_MODEL)[0] || null) : null,
     mapper: keySet ? "ai" : "keyword",
     limits: { mapPer5Min: 20, mapPerDayInstance: 600, maxQuestionChars: 600 }
   });

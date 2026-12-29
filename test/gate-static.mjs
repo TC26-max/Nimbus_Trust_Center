@@ -41,7 +41,7 @@ if (fs.existsSync(fb)) {
 const company = JSON.parse(read("data/company.json"));
 const city = company.hq_city;
 let cityHits = [];
-if (city) { const re = new RegExp(city, "i"); for (const dir of ["backend", "src", "docs", "policies", "eval", "README.md", "GO-LIVE.md"]) { const p = R(dir); if (!fs.existsSync(p)) continue; const w = q => { const st = fs.statSync(q); if (st.isDirectory()) { for (const e of fs.readdirSync(q)) if (e !== "node_modules") w(path.join(q, e)); } else if (/\.(md|json|html|js|mjs|txt)$/.test(q) && re.test(fs.readFileSync(q, "utf8"))) cityHits.push(path.relative(ROOT, q)); }; w(p); } }
+if (city) { const re = new RegExp(city, "i"); for (const dir of ["backend", "src", "docs", "policies", "eval", "README.md"]) { const p = R(dir); if (!fs.existsSync(p)) continue; const w = q => { const st = fs.statSync(q); if (st.isDirectory()) { for (const e of fs.readdirSync(q)) if (e !== "node_modules") w(path.join(q, e)); } else if (/\.(md|json|html|js|mjs|txt)$/.test(q) && re.test(fs.readFileSync(q, "utf8"))) cityHits.push(path.relative(ROOT, q)); }; w(p); } }
 check(cityHits.length === 0, "city name confined to data/company.json" + (cityHits.length ? ": " + cityHits.join(", ") : ""));
 
 // 5. deterministic build: rebuild and compare

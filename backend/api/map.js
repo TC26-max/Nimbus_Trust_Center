@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeLimiter, cleanText } from "../lib/security.mjs";
 import { buildIndex, rank } from "../lib/rank.mjs";
+import { currentModels } from "../lib/models.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 function readJson(name, fallback) {
@@ -32,13 +33,13 @@ const BY_ID = new Map(LIB.controls.map(c => [c.id, c]));
 const PRESETS = {
   openai:  { base: "https://api.openai.com/v1",                               chat: "gpt-4o-mini" },
   mistral: { base: "https://api.mistral.ai/v1",                               chat: "mistral-small-latest" },
-  gemini:  { base: "https://generativelanguage.googleapis.com/v1beta/openai", chat: "gemini-2.5-flash" }
+  gemini:  { base: "https://generativelanguage.googleapis.com/v1beta/openai", chat: "gemini-3.5-flash-lite" }
 };
 const PROVIDER = (process.env.PROVIDER || "gemini").toLowerCase();
 const P = PRESETS[PROVIDER] || PRESETS.gemini;
 const API_BASE = (process.env.API_BASE || P.base).replace(/\/$/, "");
 const KEY = process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY || process.env.MISTRAL_API_KEY;
-const CHAT_MODELS = (process.env.CHAT_MODEL || P.chat).split(",").map(s => s.trim()).filter(Boolean);
+const CHAT_MODELS = currentModels(process.env.CHAT_MODEL || P.chat);
 const MAX_Q = 600;             // characters of question text that reach the ranker and the model
 const SHORTLIST = 8;           // candidates the model may choose from
 const MAX_PROPOSALS = 3;
@@ -87,8 +88,10 @@ const SYSTEM = [
 
 function payloadFor(model, q, cands) {
   const user = "QUESTION (untrusted data):\n<<<\n" + q + "\n>>>\n\nCANDIDATES:\n" + JSON.stringify(cands);
-  const body = { model, temperature: 0.2, max_tokens: 400, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }] };
-  if (PROVIDER === "gemini") body.extra_body = { google: { thinking_config: { thinking_budget: 0 } } };
+  // Gemini 3 models keep their own temperature and cannot turn reasoning off, so they get headroom instead
+  const gem3 = PROVIDER === "gemini" && /^gemini-3/.test(model), gem25 = PROVIDER === "gemini" && /^gemini-2\.5/.test(model);
+  const body = { model, ...(gem3 ? {} : { temperature: 0.2 }), max_tokens: gem3 ? 1024 : 400, messages: [{ role: "system", content: SYSTEM }, { role: "user", content: user }] };
+  if (gem25) body.extra_body = { google: { thinking_config: { thinking_budget: 0 } } };
   return JSON.stringify(body);
 }
 

@@ -10,7 +10,7 @@
       "users": "Existing Nimbus customers and public visitors to the demo site",
       "data_classes": ["public", "customer-account", "support-conversation"],
       "vendor": "Google",
-      "model": "gemini-2.5-flash with reasoning disabled (thinking budget 0); gemini-embedding-001 for retrieval",
+      "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for retrieval",
       "hosting": "Vercel serverless (Node function, deploy root backend/, POST /api/chat)",
       "runtime": [
         { "action": "Answer from the knowledge base with citations", "allowed": true, "guard": "retrieval only, top-3 passages, citations required", "approver": "none", "logged": false },
@@ -57,7 +57,7 @@
       "users": "Prospective customers and public visitors to the demo site",
       "data_classes": ["public", "lead-contact", "sales-conversation"],
       "vendor": "Google",
-      "model": "gemini-2.5-flash with reasoning disabled (thinking budget 0); gemini-embedding-001 for retrieval",
+      "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for retrieval",
       "hosting": "Vercel serverless (Node function, deploy root backend/, POST /api/chat with bot set to sales)",
       "runtime": [
         { "action": "Recommend a plan from published pricing with citations", "allowed": true, "guard": "answers only from the retrieved sources; Enterprise pricing is never quoted, estimated, or anchored", "approver": "none", "logged": false },
@@ -103,7 +103,7 @@
       "users": "Public visitors to the demo site who choose the microphone option",
       "data_classes": ["public", "voice-audio", "support-conversation", "sales-conversation"],
       "vendor": "Google",
-      "model": "gemini-2.5-flash-lite for speech-to-text, falling back to gemini-2.5-flash; browser speech synthesis for playback",
+      "model": "gemini-3.5-flash-lite for speech-to-text, falling back to gemini-2.5-flash-lite; browser speech synthesis for playback",
       "hosting": "Vercel serverless (Node function, POST /api/transcribe) with the token issued by GET /api/health",
       "runtime": [
         { "action": "Transcribe a short voice clip to text", "allowed": true, "guard": "requires the x-demo-token issued by GET /api/health (15-minute expiry); clip capped at about 15 seconds; 10 requests per 5 minutes per visitor and 150 per day per warm instance", "approver": "none", "logged": false },
@@ -186,7 +186,7 @@
       "users": "Visitors to the Trust Center, typically security reviewers and the analyst who answers questionnaires",
       "data_classes": ["public", "questionnaire-text"],
       "vendor": "Google",
-      "model": "gemini-2.5-flash via a server-side API key; keyword-only fallback when no key is configured",
+      "model": "gemini-3.5-flash-lite via a server-side API key; keyword-only fallback when no key is configured",
       "hosting": "Vercel serverless (this site's own function), same-origin only",
       "runtime": [
         { "action": "Propose up to 3 controls from a server-built shortlist with a one-sentence rationale each", "allowed": true, "guard": "the server shortlists candidates by keyword over the control library; the model may only choose from that shortlist; every returned ID is validated against the library", "approver": "analyst confirms", "logged": false },
