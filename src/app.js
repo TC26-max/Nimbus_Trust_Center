@@ -11,6 +11,7 @@
 
   // ---------- helpers ----------
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const linked = s => esc(s).replace(/https:\/\/[^\s<&]*[^\s<&.,)]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.slice(8)}</a>`);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const fmtDate = iso => { if (!iso) return "n/a"; const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
@@ -177,7 +178,7 @@
       ${c.linked_policies && c.linked_policies.length ? `<h3>Policies</h3><div class="linkrow">${c.linked_policies.map(p => POL.get(p) ? link("tested/" + p, p + " " + POL.get(p).title, "chip") : "").join("")}</div>` : ""}
       ${aiSys.length ? `<h3>AI systems it applies to</h3><ul class="list small">${aiSys.map(a => `<li>${link("ai/" + a.id, a.id + " " + a.name)}</li>`).join("")}</ul>` : ""}
       ${ex.length ? `<h3>Open exceptions</h3>${ex.map(e => `<div class="ev"><strong>${esc(e.id)} ${esc(e.title)}</strong><div class="small">${esc(e.plain)}</div><div class="small muted">Accepted by ${esc(e.risk_accepted_by_role)}${e.renewed ? `, renewed ${esc(fmtDate(e.renewed))}` : ""}, expires ${esc(fmtDate(e.expires))}. Compensating: ${esc(e.compensating)}</div></div>`).join("")}` : ""}
-      ${c.notes ? `<p class="small muted mt"><strong>Note.</strong> ${esc(c.notes)}</p>` : ""}
+      ${c.notes ? `<p class="small muted mt"><strong>Note.</strong> ${linked(c.notes)}</p>` : ""}
       <details class="tech"><summary class="small">Raw record</summary><pre class="raw">${esc(JSON.stringify(c, null, 2))}</pre></details>`;
   }
   function riskDetail(id) {

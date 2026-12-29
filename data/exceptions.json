@@ -46,7 +46,7 @@
       "risk_accepted_by_role": "Product Lead",
       "opened": "2026-09-01",
       "expires": "2027-02-28",
-      "compensating": "The live agent is attacked every night and scored by a separate judge (NC-DE-05); a public record lists every problem with its fix (NC-ID-06); 124 questions are asked every week and scored by code as a check for drift (NC-PR-20).",
+      "compensating": "The live agent is attacked every night and scored by a separate judge (NC-DE-05); a public record lists every problem with its fix (NC-ID-06); 134 questions are asked every week and scored by code as a check for drift (NC-PR-20).",
       "reality": "simulated"
     }
   ]
