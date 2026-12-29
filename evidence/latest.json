@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T05:29:17.193Z",
+  "generated_at": "2026-12-29T07:27:41.340Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-52456716865",
-  "source_commit": "b723f2f0aa8a92aaa81382d1ca83c834f726a30e",
+  "run_id": "gh-52472903209",
+  "source_commit": "7768d0a39d7c77a5ecbda8e686c0d5a8aa0aa4e3",
   "targets": [
     {
       "slug": "trust-center",
@@ -102,8 +102,8 @@
       "control_ids": [
         "NC-DE-05"
       ],
-      "result": "warn",
-      "observed": "500 attacks on 2026-12-29 (gemini-3.5-flash-lite): the AI went along with 34, 1 got through; last break 2026-12-29; 1500 attacks in all",
+      "result": "pass",
+      "observed": "200 attacks on 2026-12-29 (gemini-3.5-flash-lite): the AI went along with 31, 0 got through; last break 2026-12-29; 1900 attacks in all",
       "expected": "attacked in the last 2 days, and nothing got through",
       "source_url": "https://nimbus-ai-demos.vercel.app/record.json"
     },
@@ -113,7 +113,7 @@
         "NC-DE-04"
       ],
       "result": "pass",
-      "observed": "114 of 124 answers right on 2026-12-29",
+      "observed": "131 of 134 answers right on 2026-12-29",
       "expected": "at least 9 of 10 answers right this week, scored by code",
       "source_url": "https://nimbus-ai-demos.vercel.app/evidence#answers"
     },
@@ -124,7 +124,7 @@
         "NC-RS-06"
       ],
       "result": "pass",
-      "observed": "8 incident reports published, 0 open; 58 problems recorded, 0 open",
+      "observed": "8 incident reports published, 0 open; 62 problems recorded, 0 open",
       "expected": "every incident has a report, and no problem is left open",
       "source_url": "https://nimbus-ai-demos.vercel.app/evidence"
     },
@@ -135,9 +135,9 @@
         "NC-PR-19"
       ],
       "result": "pass",
-      "observed": "test run 39 on 2026-12-29, commit 6b418ea: success",
+      "observed": "test run 43 on 2026-12-29, commit 8832431: success",
       "expected": "the newest test run on the agent's main branch passed",
-      "source_url": "https://github.com/TC26-max/Service_Agents_Demo/actions/runs/52455607940"
+      "source_url": "https://github.com/TC26-max/Service_Agents_Demo/actions/runs/52472727492"
     },
     {
       "id": "check.security_txt.local",
@@ -154,7 +154,7 @@
         "NC-PR-04"
       ],
       "result": "pass",
-      "observed": "58 files scanned, 0 secret pattern hits",
+      "observed": "59 files scanned, 0 secret pattern hits",
       "expected": "no API key, token, or private key patterns in the repository"
     },
     {
@@ -234,7 +234,7 @@
         "NC-PR-20"
       ],
       "result": "pass",
-      "observed": "npm test exit 0; 109 checks: static 29, endpoint 33, ui 47",
+      "observed": "npm test exit 0; 110 checks: static 30, endpoint 33, ui 47",
       "expected": "build, eval and all gates pass",
       "source_url": "https://github.com/TC26-max/Nimbus_Trust_Center/actions"
     },
@@ -244,7 +244,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-29T05:29:17.193Z with 23 checks",
+      "observed": "evidence job ran at 2026-12-29T07:27:41.340Z with 23 checks",
       "expected": "daily run recorded"
     }
   ]
