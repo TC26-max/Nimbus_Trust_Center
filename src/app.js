@@ -13,9 +13,9 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const fmtDate = iso => { if (!iso) return "n/a"; const d = new Date(iso); return isNaN(d) ? String(iso) : d.toISOString().slice(0, 10); };
+  const fmtDate = iso => { if (!iso) return "n/a"; const d = new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
   const days = iso => Math.floor((NOW - new Date(iso)) / DAY);
-  const ago = iso => { const n = days(iso); return n <= 0 ? "today" : n === 1 ? "1 day ago" : n + " days ago"; };
+  const ago = iso => { const n = days(iso); return n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"; };
   const money = n => "$" + Math.round(n).toLocaleString("en-US");
   const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
   const pill = (cls, text, title) => `<span class="pill ${cls}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
@@ -32,7 +32,9 @@
   const ctrlLink = id => { const c = C.get(id); return c ? link("controls/" + id, id + " " + c.title) : esc(id); };
   const riskLink = id => { const r = R.get(id); return r ? link("risks/" + id, id + " " + r.title) : esc(id); };
   const setPct = (el, v) => el.style.setProperty("--pct", String(Math.max(0, Math.min(100, v))));
-  const applyBars = root => { $$("[data-pct]", root).forEach(el => setPct(el, Number(el.getAttribute("data-pct")))); };
+  // On a phone each table row becomes a block, and every value needs its column's name beside it.
+  const nameCells = root => $$("table.tbl", root).forEach(t => { const heads = $$("thead th", t).map(h => h.textContent.trim()); if (heads.length) $$("tbody tr", t).forEach(r => $$("td", r).forEach((d, i) => { if (heads[i]) d.setAttribute("data-label", heads[i]); })); });
+  const applyBars = root => { nameCells(root); $$("[data-pct]", root).forEach(el => setPct(el, Number(el.getAttribute("data-pct")))); };
   const statusDot = s => ({ operating: "ok", partial: "warn", planned: "info" }[s] || "");
 
   // ---------- derived state ----------
@@ -41,21 +43,20 @@
   function evState(c) {
     if (c.automation && EV) {
       const checks = EV.checks.filter(k => k.id === c.automation || k.id.startsWith(c.automation + "."));
-      if (!checks.length) {
-        if (EV.scope === "local-only" && (c.automation === "check.transport" || c.automation === "check.headers")) return { state: "pending", label: "Awaiting the first live run", cls: "warn", checks: [] };
-        return { state: "none", label: "No evidence yet", cls: "bad", checks: [] };
+      if (checks.length) {
+        const fail = checks.filter(k => k.result === "fail").length, warn = checks.filter(k => k.result === "warn").length;
+        if (fail) return { state: "failing", label: fail + " check" + (fail > 1 ? "s" : "") + " failing", cls: "bad", checks, ageDays: evAge };
+        if (evAge > c.freshness_days) return { state: "stale", label: "Last checked " + ago(EV.generated_at) + ", too long ago", cls: "warn", checks, ageDays: evAge };
+        return { state: "fresh", label: "Checked " + ago(EV.generated_at) + (warn ? ", " + warn + " warning" + (warn > 1 ? "s" : "") : ""), cls: warn ? "warn" : "ok", checks, ageDays: evAge };
       }
-      const fail = checks.filter(k => k.result === "fail").length, warn = checks.filter(k => k.result === "warn").length;
-      if (fail) return { state: "failing", label: fail + " check" + (fail > 1 ? "s" : "") + " failing", cls: "bad", checks, ageDays: evAge };
-      if (evAge > c.freshness_days) return { state: "stale", label: "Evidence stale (" + evAge + "d, limit " + c.freshness_days + "d)", cls: "warn", checks, ageDays: evAge };
-      return { state: "fresh", label: (warn ? warn + " warning, " : "") + "evidence " + (evAge === 0 ? "today" : evAge + "d old"), cls: warn ? "warn" : "ok", checks, ageDays: evAge };
+      if (EV.scope === "local-only" && (c.automation === "check.transport" || c.automation === "check.headers")) return { state: "pending", label: "Awaiting the first live run", cls: "warn", checks: [] };
     }
-    if (c.last_evidence) {
-      const a = days(c.last_evidence);
-      if (a > c.freshness_days) return { state: "overdue", label: "Overdue: last " + fmtDate(c.last_evidence) + " (" + a + "d, limit " + c.freshness_days + "d)", cls: "warn", checks: [], ageDays: a };
-      return { state: "current", label: "Attested " + fmtDate(c.last_evidence) + " (" + a + "d, limit " + c.freshness_days + "d)", cls: "ok", checks: [], ageDays: a };
+    if (c.last_evidence) { // signed off by hand, or a new check that hasn't run yet
+      const a = days(c.last_evidence), due = fmtDate(new Date(Date.parse(c.last_evidence) + c.freshness_days * DAY).toISOString());
+      if (a > c.freshness_days) return { state: "overdue", label: "Overdue since " + due, more: "Last done " + fmtDate(c.last_evidence) + "." + (c.held ? " " + c.held : ""), cls: "warn", checks: [], ageDays: a };
+      return { state: "current", label: "Signed off " + fmtDate(c.last_evidence), more: "Due again " + due + ".", cls: "ok", checks: [], ageDays: a };
     }
-    return { state: "none", label: "No evidence recorded", cls: "bad", checks: [] };
+    return { state: "none", label: "No evidence yet", cls: "bad", checks: [] };
   }
   const ES = new Map(D.controls.map(c => [c.id, evState(c)]));
   const health = (() => {
@@ -125,10 +126,10 @@
   let lastFocus = null;
   function openDrawer(html) {
     lastFocus = document.activeElement; dbody.innerHTML = html; drawer.classList.add("open"); scrim.classList.add("show");
-    drawer.setAttribute("aria-hidden", "false"); applyBars(dbody); $("#drawer-close").focus();
+    drawer.setAttribute("aria-hidden", "false"); drawer.removeAttribute("inert"); applyBars(dbody); $("#drawer-close").focus();
   }
   function closeDrawer(keepHash) {
-    drawer.classList.remove("open"); scrim.classList.remove("show"); drawer.setAttribute("aria-hidden", "true");
+    drawer.classList.remove("open"); scrim.classList.remove("show"); drawer.setAttribute("aria-hidden", "true"); drawer.setAttribute("inert", "");
     if (!keepHash && location.hash.includes("/")) history.replaceState(null, "", location.hash.split("/")[0]);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -139,13 +140,13 @@
   // ---------- detail renderers ----------
   function evidenceBlock(c) {
     const s = ES.get(c.id);
-    let html = `<div class="ev"><div><span class="dot ${s.cls}"></span><strong>${esc(s.label)}</strong></div>`;
+    let html = `<div class="ev"><div><span class="dot ${s.cls}"></span><strong>${esc(s.label)}</strong>${s.more ? ` <span class="small">${esc(s.more)}</span>` : ""}</div>`;
     if (s.checks.length) {
       html += `<div class="small muted mt">From the evidence bundle generated ${esc(fmtDate(EV.generated_at))} (${esc(ago(EV.generated_at))}):</div><ul class="list small">`;
       for (const k of s.checks) html += `<li><span class="dot ${k.result === "pass" ? "ok" : k.result === "warn" ? "warn" : "bad"}"></span><span class="id">${esc(k.id)}</span> ${esc(k.observed)}${k.source_url ? ` <a href="${esc(k.source_url)}" target="_blank" rel="noopener">source</a>` : ""}<span class="tech"> (expected: ${esc(k.expected)})</span></li>`;
       html += `</ul>`;
     } else if (c.last_evidence) {
-      html += `<div class="small muted mt">${c.reality === "simulated" ? "Simulated attestation record for a simulated company. " : ""}Evidence type: ${esc(c.evidence_type)}. Frequency: ${esc(c.frequency)}.</div>`;
+      html += `<div class="small muted mt">${c.reality === "simulated" ? "A made-up sign-off for a made-up company. " : ""}Evidence type: ${esc(c.evidence_type)}. Frequency: ${esc(c.frequency)}.</div>`;
     }
     return html + `</div>`;
   }
@@ -175,7 +176,7 @@
       ${c.linked_risks && c.linked_risks.length ? `<h3>Risks this control reduces</h3><ul class="list small">${c.linked_risks.map(r => `<li>${riskLink(r)}</li>`).join("")}</ul>` : ""}
       ${c.linked_policies && c.linked_policies.length ? `<h3>Policies</h3><div class="linkrow">${c.linked_policies.map(p => POL.get(p) ? link("tested/" + p, p + " " + POL.get(p).title, "chip") : "").join("")}</div>` : ""}
       ${aiSys.length ? `<h3>AI systems it applies to</h3><ul class="list small">${aiSys.map(a => `<li>${link("ai/" + a.id, a.id + " " + a.name)}</li>`).join("")}</ul>` : ""}
-      ${ex.length ? `<h3>Open exceptions</h3>${ex.map(e => `<div class="ev"><strong>${esc(e.id)} ${esc(e.title)}</strong><div class="small">${esc(e.plain)}</div><div class="small muted">Accepted by ${esc(e.risk_accepted_by_role)}, expires ${esc(e.expires)}. Compensating: ${esc(e.compensating)}</div></div>`).join("")}` : ""}
+      ${ex.length ? `<h3>Open exceptions</h3>${ex.map(e => `<div class="ev"><strong>${esc(e.id)} ${esc(e.title)}</strong><div class="small">${esc(e.plain)}</div><div class="small muted">Accepted by ${esc(e.risk_accepted_by_role)}${e.renewed ? `, renewed ${esc(fmtDate(e.renewed))}` : ""}, expires ${esc(fmtDate(e.expires))}. Compensating: ${esc(e.compensating)}</div></div>`).join("")}` : ""}
       ${c.notes ? `<p class="small muted mt"><strong>Note.</strong> ${esc(c.notes)}</p>` : ""}
       <details class="tech"><summary class="small">Raw record</summary><pre class="raw">${esc(JSON.stringify(c, null, 2))}</pre></details>`;
   }
@@ -282,9 +283,7 @@
     const subs = D.vendors.filter(v => v.subprocessor);
     const realCount = D.controls.filter(c => c.reality === "real").length;
     return `
-      <div class="hero">
-        <div class="tag">Trust Center</div>
-        <h1 id="h-trust">How Nimbus protects customer data and governs its AI</h1>
+      <div class="hero"><h1 id="h-trust">How Nimbus protects customer data and governs its AI</h1>
         <p class="lead">Nimbus is a fictional software company invented to show what a complete security and AI governance program looks like. The AI agent it runs is real, and you can attack it. This page shows the safeguards, the evidence behind them, and what the AI may and may not do. Evidence is collected by a scheduled job, not gathered once a year for an audit.</p>
         <div class="cta"><a class="btn primary" href="#evidence">See the live evidence</a><a class="btn" href="#ai">How the AI is governed</a><a class="btn" href="#controls">Browse all ${D.controls.length} controls</a></div>
       </div>
@@ -292,26 +291,26 @@
       <div class="section"><div class="section-h"><h2>Status at a glance</h2><p>${EV ? `Last evidence run ${esc(ago(EV.generated_at))}: ${evSummary.pass} of ${evSummary.total} checks passing${evSummary.warn ? `, ${evSummary.warn} warning${evSummary.warn > 1 ? "s" : ""}` : ""}${evSummary.fail ? `, ${evSummary.fail} failing` : ""}.` : "No evidence bundle yet."}</p></div>
       <div class="badge-grid">${badges.map(b => `<div class="badge"><div class="linkrow"><span class="t">${esc(b.t)}</span>${reality(b.r)}</div><div class="d">${esc(b.d)}</div><div class="bar ${b.s.pct === 100 ? "ok" : b.s.pct >= 70 ? "warn" : "bad"}" data-pct="${b.s.pct}"><i></i></div><div class="small muted">${b.s.good} of ${b.s.controls} supporting controls have current evidence</div></div>`).join("")}</div></div>
       <div class="section"><div class="section-h"><h2>Safeguards you can check yourself</h2><p>Real controls with evidence collected from the live sites.</p></div>
-      <div class="grid g3">${hl.map(c => { const s = ES.get(c.id); return `<div class="card tight"><div class="hl"><div class="ic">&#10003;</div><div><div class="linkrow"><strong>${esc(c.title)}</strong></div><div class="small muted mt">${esc(c.plain)}</div><div class="small mt"><span class="dot ${s.cls}"></span>${esc(s.label)} &middot; ${link("controls/" + c.id, "details")}</div></div></div></div>`; }).join("")}</div></div>
+      <div class="grid g3">${hl.map(c => { const s = ES.get(c.id); return `<div class="card tight"><div class="hl"><div class="ic">&#10003;</div><div><div class="linkrow"><strong>${esc(c.title)}</strong></div><div class="small muted mt">${esc(c.plain)}</div><div class="small mt"><span class="dot ${s.cls}"></span>${esc(s.label)}. ${link("controls/" + c.id, "Details")}</div></div></div></div>`; }).join("")}</div></div>
       <div class="section"><div class="section-h"><h2>The AI systems, and what they cannot do</h2><p>Each system is inventoried with its permissions, oversight, and an off switch.</p></div>
-      <div class="grid g2">${D.ai.filter(a => a.status === "production").map(a => `<div class="card tight"><h3>${esc(a.name)} ${reality(a.reality)}</h3><div class="small muted">${esc(a.plain)}</div><p class="small mb0 mt"><strong>Cannot:</strong></p><ul class="list small">${(a.runtime || []).filter(r => !r.allowed).slice(0, 3).map(r => `<li>${esc(r.action)}</li>`).join("")}</ul><div class="small">${link("ai/" + a.id, "Permissions, oversight, kill switch")}</div></div>`).join("")}</div></div>
+      <div class="grid g3">${D.ai.filter(a => a.status === "production").map(a => `<div class="card tight"><h3>${esc(a.name)} ${reality(a.reality)}</h3><div class="small muted">${esc(a.plain)}</div><p class="small mb0 mt"><strong>Cannot:</strong></p><ul class="list small">${(a.runtime || []).filter(r => !r.allowed).slice(0, 3).map(r => `<li>${esc(r.action)}</li>`).join("")}</ul><div class="small">${link("ai/" + a.id, "Permissions, oversight, kill switch")}</div></div>`).join("")}</div></div>
       <div class="section two">
-        <div class="card"><h3>Subprocessors</h3><p class="small muted">Companies that process data on Nimbus's behalf.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Vendor</th><th>Purpose</th><th>Assurance</th></tr></thead><tbody>${subs.map(v => `<tr class="row" data-open="vendors/${esc(v.id)}"><td>${esc(v.name)} ${reality(v.reality)}</td><td class="small">${esc(v.service)}</td><td class="small">${esc(v.soc2_report)}${v.iso27001 ? ", ISO 27001" : ""}</td></tr>`).join("")}</tbody></table></div></div>
+        <div class="pile"><div class="card"><h3>Subprocessors</h3><p class="small muted">Companies that process data on Nimbus's behalf.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Vendor</th><th>Purpose</th><th>Assurance</th></tr></thead><tbody>${subs.map(v => `<tr class="row" data-open="vendors/${esc(v.id)}"><td>${esc(v.name)} ${reality(v.reality)}</td><td class="small">${esc(v.service)}</td><td class="small">${esc(v.soc2_report)}${v.iso27001 ? ", ISO 27001" : ""}</td></tr>`).join("")}</tbody></table></div></div>
+        <div class="card"><h3>Request the SOC 2 report or a security questionnaire</h3><p class="small">On a real trust center this button starts an NDA flow. Here it explains itself: Nimbus is simulated and there is no real report. What exists instead is the ${link("controls", "control mapper")}, which answers a questionnaire question from the control library, and the ${link("evidence", "evidence feed")}.</p><button type="button" class="btn small" id="req-report">Request a report</button><span id="req-note" class="small muted"></span></div></div>
         <div class="card"><h3>Rules Nimbus works under</h3><p class="small muted">Laws, standards, and contracts that shape the controls. Jurisdiction-specific items are listed for completeness, not emphasis.</p><ul class="list small">${Object.keys(DRV).map(k => `<li><strong>${esc(DRV[k].name)}</strong> ${reality(DRV[k].reality)}<div class="muted">${esc(DRV[k].plain)}</div></li>`).join("")}</ul></div>
-      </div>
-      <div class="section"><div class="card"><h3>Request the SOC 2 report or a security questionnaire</h3><p class="small">On a real trust center this button starts an NDA flow. Here it explains itself: Nimbus is simulated and there is no real report. What exists instead is the ${link("controls", "control mapper")}, which answers a questionnaire question from the control library, and the ${link("evidence", "evidence feed")}.</p><button type="button" class="btn small" id="req-report">Request a report</button><span id="req-note" class="small muted"></span></div></div>`;
+      </div>`;
   };
 
   views.overview = () => {
     const fnRows = Object.keys(FW.csf.functions).map(fn => { const b = COV.csf.byFn[fn]; return `<tr><td><strong>${esc(fn)}</strong> ${esc(FW.csf.functions[fn])}</td><td class="num">${D.controls.filter(c => c.function === fn).length}</td><td class="num">${b.got} / ${b.all}</td><td class="barcell"><div class="bar" data-pct="${pct(b.got, b.all)}"><i></i></div></td></tr>`; }).join("");
     const hist = D.evidence.history || [];
     return `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-overview">Program overview</h1><p class="lead">One data set behind every view: ${D.controls.length} controls, ${D.ai.length} AI systems, ${D.risks.risks.length} risks, ${D.vendors.length} vendors, ${D.policies.length} policies, ${D.exceptions.length} exceptions, and the evidence job that keeps them honest.</p></div>
+      <div class="hero"><h1 id="h-overview">Program overview</h1><p class="lead">One data set behind every view: ${D.controls.length} controls, ${D.ai.length} AI systems, ${D.risks.risks.length} risks, ${D.vendors.length} vendors, ${D.policies.length} policies, ${D.exceptions.length} exceptions, and the evidence job that keeps them honest.</p></div>
       <div class="grid g4">
         <div class="kpi"><div class="n num">${health.pct}%</div><div class="l">Control health</div><div class="s">${health.good} of ${health.total} controls have current evidence or a current attestation</div><div class="stack"><i class="ok" data-pct="${pct(health.fresh + health.current, health.total)}"></i><i class="warn" data-pct="${pct(health.stale + health.overdue + health.pending, health.total)}"></i><i class="bad" data-pct="${pct(health.failing + health.none, health.total)}"></i></div><div class="legend"><span><span class="dot ok"></span>current</span><span><span class="dot warn"></span>stale, overdue or pending</span><span><span class="dot bad"></span>failing or none</span></div></div>
         <div class="kpi"><div class="n num">${health.automated}</div><div class="l">Controls with automated evidence</div><div class="s">${EV ? `Bundle from ${esc(ago(EV.generated_at))}: ${evSummary.pass} pass, ${evSummary.warn} warn, ${evSummary.fail} fail` : "No bundle yet"}</div>${sparkline(hist)}</div>
         <div class="kpi"><div class="n num">${aboveAppetite.length}</div><div class="l">Risks above appetite</div><div class="s">${aboveAppetite.map(r => esc(r.id)).join(", ") || "none"}; ${D.risks.risks.filter(r => r.decision_required).length} awaiting a board decision</div></div>
-        <div class="kpi"><div class="n num">${openExceptions.length}</div><div class="l">Open exceptions</div><div class="s">Nearest expiry ${openExceptions.length ? esc(openExceptions.slice().sort((a, b) => a.expires.localeCompare(b.expires))[0].expires) : "n/a"}</div></div>
+        <div class="kpi"><div class="n num">${openExceptions.length}</div><div class="l">Open exceptions</div><div class="s">Nearest expiry ${openExceptions.length ? esc(fmtDate(openExceptions.slice().sort((a, b) => a.expires.localeCompare(b.expires))[0].expires)) : "n/a"}</div></div>
       </div>
       <div class="section two">
         <div class="card"><h3>Coverage by framework <span class="tech muted small">(distinct reference IDs touched by the crosswalk)</span></h3>
@@ -340,7 +339,7 @@
   // Controls view with filters, crosswalk mode, and the mapper
   const CF = { fw: "all", fn: "all", driver: "all", ai: false, real: false, status: "all", q: "", mode: "controls" };
   views.controls = () => `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-controls">Controls and crosswalk</h1><p class="lead">One canonical control library, mapped to four frameworks and eight legal or contractual drivers. Answer a control once, and the crosswalk shows everywhere it counts.</p></div>
+      <div class="hero"><h1 id="h-controls">Controls and crosswalk</h1><p class="lead">One canonical control library, mapped to four frameworks and eight legal or contractual drivers. Answer a control once, and the crosswalk shows everywhere it counts.</p></div>
       ${mapperCard()}
       <div class="section"><div class="section-h"><h2>Library</h2><p>${D.controls.length} controls. Click a row for statement, evidence, and mappings.</p></div>
       <div class="filters">
@@ -380,7 +379,7 @@
       root.innerHTML = `<p class="small muted">${esc(FW[key].name)}: ${COV[key].referenced} of ${COV[key].total} reference IDs are satisfied by at least one control. ${CF.fw === "all" ? "Choose a framework above to change the lens." : ""}</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Reference</th><th>Requirement</th><th>Controls</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       return;
     }
-    root.innerHTML = `<p class="small muted">${list.length} of ${D.controls.length} controls shown.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>Control</th><th>Evidence</th><th class="tech">Crosswalk</th></tr></thead><tbody>${list.map(c => { const s = ES.get(c.id); return `<tr class="row" data-open="controls/${esc(c.id)}" tabindex="0"><td class="mono small nowrap">${esc(c.id)}</td><td><div class="title">${esc(c.title)} ${c.ai ? pill("ai", "AI") : ""} ${reality(c.reality)}</div><div class="sub plain-only">${esc(c.plain)}</div><div class="sub tech">${esc(c.owner_role)} &middot; ${esc(c.frequency)} &middot; ${esc(c.status)}</div></td><td class="small"><span class="dot ${s.cls}"></span>${esc(s.label)}</td><td class="tech">${chips(c)}</td></tr>`; }).join("")}</tbody></table></div>`;
+    root.innerHTML = `<p class="small muted">${list.length} of ${D.controls.length} controls shown.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>ID</th><th>Control</th><th>Evidence</th><th class="tech">Crosswalk</th></tr></thead><tbody>${list.map(c => { const s = ES.get(c.id); return `<tr class="row" data-open="controls/${esc(c.id)}" tabindex="0"><td class="mono small nowrap">${esc(c.id)}</td><td><div class="title">${esc(c.title)} ${c.ai ? pill("ai", "AI") : ""} ${reality(c.reality)}</div><div class="sub plain-only">${esc(c.plain)}</div><div class="sub tech">Owner: ${esc(c.owner_role)}. Frequency: ${esc(c.frequency)}. Status: ${esc(c.status)}</div></td><td class="small"><span class="dot ${s.cls}"></span>${esc(s.label)}</td><td class="tech">${chips(c)}</td></tr>`; }).join("")}</tbody></table></div>`;
   }
   function bindControls(root) {
     $$("[data-cmode]", root).forEach(b => b.addEventListener("click", () => { CF.mode = b.getAttribute("data-cmode"); $$("[data-cmode]", root).forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderControlsList(); }));
@@ -424,7 +423,7 @@
       go.disabled = false; st.textContent = "";
       const label = res.method === "ai" ? `AI-proposed by ${esc(res.model || "the model")}, analyst confirms` : `Keyword-proposed (${esc(res.method)}), analyst confirms`;
       out.innerHTML = `<div class="mt"><div class="linkrow">${pill(res.method === "ai" ? "ai" : "", label)} ${res.truncated ? pill("warn", "Question truncated to 600 characters") : ""}</div>${res.note && res.method !== "ai" ? `<p class="small muted">${esc(res.note)}</p>` : ""}
-        ${res.proposals.length ? res.proposals.map(p => { const c = C.get(p.id); return `<label class="prop"><input type="checkbox" aria-label="Confirm ${esc(p.id)}"><div><div><strong>${esc(p.id)}</strong> ${esc(c ? c.title : p.title)} ${pill(p.confidence === "high" ? "ok" : p.confidence === "medium" ? "info" : "", p.confidence + " confidence")} ${c ? reality(c.reality) : ""}</div><div class="small muted">${esc(p.rationale)}</div><div class="small">${c ? link("controls/" + c.id, "Open control") : ""}${c && ES.get(c.id) ? ` &middot; <span class="dot ${ES.get(c.id).cls}"></span>${esc(ES.get(c.id).label)}` : ""}</div></div></label>`; }).join("") : `<p class="small">No proposal. Try naming the safeguard directly.</p>`}
+        ${res.proposals.length ? res.proposals.map(p => { const c = C.get(p.id); return `<label class="prop"><input type="checkbox" aria-label="Confirm ${esc(p.id)}"><div><div><strong>${esc(p.id)}</strong> ${esc(c ? c.title : p.title)} ${pill(p.confidence === "high" ? "ok" : p.confidence === "medium" ? "info" : "", p.confidence + " confidence")} ${c ? reality(c.reality) : ""}</div><div class="small muted">${esc(p.rationale)}</div><div class="small">${c ? link("controls/" + c.id, "Open control") : ""}${c && ES.get(c.id) ? ` <span class="gap"><span class="dot ${ES.get(c.id).cls}"></span>${esc(ES.get(c.id).label)}</span>` : ""}</div></div></label>`; }).join("") : `<p class="small">No proposal. Try naming the safeguard directly.</p>`}
         <p class="small muted tech">Shortlist considered: ${(res.shortlist || []).map(esc).join(", ") || "none"}. Confirmations are kept only in this page; a real program would write them to the evidence record with the analyst's name.</p></div>`;
     }
     go.addEventListener("click", run);
@@ -432,12 +431,13 @@
   }
 
   views.ai = () => `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-ai">AI systems and agents</h1><p class="lead">Every AI system Nimbus runs, what it may do at runtime, who watches it, and how it is switched off. This inventory is the NIST AI RMF record that Texas HB 149 treats as an affirmative defense; the EU AI Act column uses the dates as amended in 2026.</p></div>
+      <div class="hero"><h1 id="h-ai">AI systems and agents</h1><p class="lead">Every AI system Nimbus runs, what it may do at runtime, who watches it, and how it is switched off. This inventory is the NIST AI RMF record that Texas HB 149 treats as an affirmative defense; the EU AI Act column uses the dates as amended in 2026.</p></div>
       <div class="notice"><strong>Why runtime permissions, not just policies.</strong> A policy says what an AI system should do. The runtime table says what it can do: each action has a code guard or a human approver, and the model never sets a security-relevant state on its own (${ctrlLink("NC-PR-18")}).</div>
-      <div class="grid mt">${D.ai.map(a => `<div class="card" id="ai-${esc(a.id)}"><h3>${esc(a.id)} ${esc(a.name)}</h3>${aiCard(a, false)}</div>`).join("")}</div>
+      <div class="grid mt">${D.ai.filter(a => a.status !== "retired").map(a => `<div class="card form" id="ai-${esc(a.id)}"><h3>${esc(a.id)} ${esc(a.name)}</h3><div>${aiCard(a, false)}</div></div>`).join("")}</div>
+      ${D.ai.filter(a => a.status === "retired").map(a => `<p class="mt"><strong>${esc(a.id)} ${esc(a.name)}.</strong> ${esc(a.plain)} ${link("ai/" + a.id, "Its record")}</p>`).join("")}
       <div class="section two">
         <div class="card"><h3>Model vendor due diligence</h3>${(() => { const g = D.vendors.find(v => v.id === "V-01"); return g ? `<div class="linkrow">${reality(g.reality)} ${pill("ok", g.soc2_report)} ${g.iso27001 ? pill("ok", "ISO 27001") : ""}</div><p class="small">${esc(g.plain)}</p><dl class="kv"><dt>Data sent</dt><dd>${(g.data_access || []).map(esc).join("; ")}</dd><dt>Breach notice</dt><dd>${g.contract && g.contract.breach_notice_hours ? g.contract.breach_notice_hours + " hours" : esc((g.contract && g.contract.note) || "not stated")}</dd><dt>Trust center</dt><dd><a href="${esc(g.trust_center_url)}" target="_blank" rel="noopener">${esc(g.trust_center_url)}</a></dd><dt>Concentration</dt><dd>${esc(g.concentration || "")}</dd></dl><p class="small">${link("vendors/" + g.id, "Full vendor record")}</p>` : ""; })()}</div>
-        <div class="card"><h3>AI incident escalation path</h3><p class="small">${esc(C.get("NC-RS-04").plain)}</p><ol class="list small walk"><li>Disable the system (kill switch, under 15 minutes).</li><li>Notify the AI owner and the accountable executive within one hour.</li><li>Assess legal duties: Texas breach notice windows, GDPR 72 hours, customer contracts; HB 149 allows a 60-day cure after Attorney General notice.</li><li>Communicate to affected customers through approved channels.</li><li>Post-incident review within two weeks; add a gate for the failure.</li></ol><p class="small">${ctrlLink("NC-RS-04")} &middot; ${ctrlLink("NC-PR-19")}</p></div>
+        <div class="card"><h3>AI incident escalation path</h3><p class="small">${esc(C.get("NC-RS-04").plain)}</p><ol class="list small walk"><li>Disable the system (kill switch, under 15 minutes).</li><li>Notify the AI owner and the accountable executive within one hour.</li><li>Assess legal duties: Texas breach notice windows, GDPR 72 hours, customer contracts; HB 149 allows a 60-day cure after Attorney General notice.</li><li>Communicate to affected customers through approved channels.</li><li>Post-incident review within two weeks; add a gate for the failure.</li></ol><p class="small alone">${ctrlLink("NC-RS-04")}<br>${ctrlLink("NC-PR-19")}</p></div>
       </div>`;
 
   views.evidence = () => {
@@ -446,10 +446,10 @@
     const auto = D.controls.filter(c => c.automation);
     const manual = D.controls.filter(c => !c.automation).sort((a, b) => (ES.get(b.id).ageDays || 0) - (ES.get(a.id).ageDays || 0));
     return `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-evidence">Evidence</h1><p class="lead">A scheduled job checks the live sites and the repository every day and writes a bundle keyed by control. Freshness is a property of each control, not of an audit date.</p></div>
+      <div class="hero"><h1 id="h-evidence">Evidence</h1><p class="lead">A scheduled job checks the live sites and the repository every day and writes a bundle keyed by control. Freshness is a property of each control, not of an audit date.</p></div>
       <div class="grid g4">
         <div class="kpi"><div class="n num">${evSummary.pass}<span class="muted">/${evSummary.total}</span></div><div class="l">Checks passing</div><div class="s">${evSummary.warn} warning${evSummary.warn === 1 ? "" : "s"}, ${evSummary.fail} failing</div></div>
-        <div class="kpi"><div class="n">${esc(ago(EV.generated_at))}</div><div class="l">Last run</div><div class="s">${esc(fmtDate(EV.generated_at))} ${esc(EV.generated_at.slice(11, 16))} UTC<span class="tech"> &middot; run ${esc(EV.run_id)}</span></div></div>
+        <div class="kpi"><div class="n">${esc(ago(EV.generated_at).replace(/^./, c => c.toUpperCase()))}</div><div class="l">Last run</div><div class="s">${esc(fmtDate(EV.generated_at))} ${esc(EV.generated_at.slice(11, 16))} UTC<span class="tech">, run ${esc(EV.run_id)}</span></div></div>
         <div class="kpi"><div class="n num">${auto.filter(c => ES.get(c.id).state === "fresh").length}<span class="muted">/${auto.length}</span></div><div class="l">Automated controls fresh</div><div class="s">${auto.filter(c => ES.get(c.id).state === "failing").length} failing, ${auto.filter(c => ES.get(c.id).state === "stale").length} stale</div></div>
         <div class="kpi"><div class="n num">${drift ? drift.changed.length : 0}</div><div class="l">Drift since previous run</div><div class="s">${drift ? (drift.changed.length ? drift.changed.map(x => esc(x.id + ": " + x.from + " to " + x.to)).join("; ") : "no result changed since " + esc(fmtDate(drift.since))) : "first run"}</div></div>
       </div>
@@ -457,7 +457,7 @@
       <div class="section"><div class="section-h"><h2>Latest bundle</h2><p>Targets: ${(EV.targets || []).map(t => `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.label)}</a>`).join(", ")}.<span class="tech"> Source commit ${esc((EV.source_commit || "n/a").slice(0, 10))}.</span></p></div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>Result</th><th>Check</th><th>Observed</th><th>Controls</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <div class="section two">
-        <div class="card"><h3>Manual controls by age</h3><p class="small muted">Attestations for a simulated company. Overdue items surface in the board brief.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Control</th><th>Last evidence</th><th>Limit</th></tr></thead><tbody>${manual.map(c => { const s = ES.get(c.id); return `<tr class="row" data-open="controls/${esc(c.id)}"><td class="small"><span class="dot ${s.cls}"></span>${esc(c.id)} ${esc(c.title)}</td><td class="small num">${esc(fmtDate(c.last_evidence))} (${s.ageDays == null ? "n/a" : s.ageDays + "d"})</td><td class="small num">${c.freshness_days}d</td></tr>`; }).join("")}</tbody></table></div></div>
+        <div class="card"><h3>Signed off by hand, oldest first</h3><p class="small muted">Nimbus has no staff, so a script does their paperwork on schedule and every record is labeled Simulated. One is left overdue on purpose, to show how a lapse reaches the board.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Control</th><th>Last evidence</th><th>Limit</th></tr></thead><tbody>${manual.map(c => { const s = ES.get(c.id); return `<tr class="row" data-open="controls/${esc(c.id)}"><td class="small"><span class="dot ${s.cls}"></span>${esc(c.id)} ${esc(c.title)}</td><td class="small num">${esc(fmtDate(c.last_evidence))} (${s.ageDays == null ? "n/a" : s.ageDays + "d"})</td><td class="small num">${c.freshness_days}d</td></tr>`; }).join("")}</tbody></table></div></div>
         <div class="card"><h3>Before and after: the same control, two ways</h3>
           <table class="tbl"><thead><tr><th>Annual audit style</th><th>Continuous style (this site)</th></tr></thead><tbody>
           <tr><td class="small">A screenshot of the TLS settings pasted into a spreadsheet in March.</td><td class="small">The job fetches the live site every morning and records the HSTS and CSP headers it saw (${ctrlLink("NC-PR-06")}).</td></tr>
@@ -466,14 +466,14 @@
           </tbody></table>
           <div class="notice mt small"><strong>Honest limits.</strong> This job reads public surfaces and the repository. A real program would add cloud configuration, the identity provider, device management, and ticketing data. Those integrations are named on the Tested page, not faked.</div></div>
       </div>
-      ${D.evidence.history && D.evidence.history.length ? `<div class="section"><div class="section-h"><h2>History</h2><p>${D.evidence.history.length} run${D.evidence.history.length > 1 ? "s" : ""} kept in the repository.</p></div><div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Pass</th><th>Warn</th><th>Fail</th></tr></thead><tbody>${D.evidence.history.slice().reverse().map(h => `<tr><td class="mono small">${esc(h.date)}</td><td class="num">${h.pass}</td><td class="num">${h.warn}</td><td class="num">${h.fail}</td></tr>`).join("")}</tbody></table></div></div>` : ""}`;
+      ${D.evidence.history && D.evidence.history.length ? `<div class="section"><div class="section-h"><h2>History</h2><p>The last ${Math.min(30, D.evidence.history.length)} of ${D.evidence.history.length} runs. All of them are kept in the ${`<a href="${esc(D.site.repo_url)}/tree/main/evidence">repository</a>`}.</p></div><div class="tblwrap"><table class="tbl"><thead><tr><th>Date</th><th>Pass</th><th>Warn</th><th>Fail</th></tr></thead><tbody>${D.evidence.history.slice(-30).reverse().map(h => `<tr><td class="small">${esc(fmtDate(h.date))}</td><td class="num">${h.pass}</td><td class="num">${h.warn}</td><td class="num">${h.fail}</td></tr>`).join("")}</tbody></table></div></div>` : ""}`;
   };
 
   // ---------- risks and the quantified scenario ----------
   views.risks = () => {
-    const rows = risksSorted.map(r => { const res = score(r.residual), inh = score(r.inherent); return `<tr class="row" data-open="risks/${esc(r.id)}" tabindex="0"><td class="mono small nowrap">${esc(r.id)}</td><td><div class="title">${esc(r.title)} ${reality(r.reality)}${r.decision_required ? " " + pill("warn", "Decision") : ""}</div><div class="sub plain-only">${esc(r.plain)}</div><div class="sub tech">${esc(r.category)} &middot; ${esc(r.owner_role)} &middot; KRI: ${esc(r.kri)}</div></td><td class="num">${inh}</td><td class="num"><strong>${res}</strong> ${res > APP ? pill("bad", "above") : ""}</td><td class="small">${esc(r.treatment)}</td><td class="small">${esc(r.trend)}</td></tr>`; }).join("");
+    const rows = risksSorted.map(r => { const res = score(r.residual), inh = score(r.inherent); return `<tr class="row" data-open="risks/${esc(r.id)}" tabindex="0"><td class="mono small nowrap">${esc(r.id)}</td><td><div class="title">${esc(r.title)} ${reality(r.reality)}${r.decision_required ? " " + pill("warn", "Decision") : ""}</div><div class="sub plain-only">${esc(r.plain)}</div><div class="sub tech">Kind: ${esc(r.category)}. Owner: ${esc(r.owner_role)}. Measured by: ${esc(r.kri)}</div></td><td class="num">${inh}</td><td class="num"><strong>${res}</strong> ${res > APP ? pill("bad", "above") : ""}</td><td class="small">${esc(r.treatment)}</td><td class="small">${esc(r.trend)}</td></tr>`; }).join("");
     return `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-risks">Risk register and one quantified scenario</h1><p class="lead">${esc(D.risks.appetite.plain)}</p></div>
+      <div class="hero"><h1 id="h-risks">Risk register and one quantified scenario</h1><p class="lead">${esc(D.risks.appetite.plain)}</p></div>
       <div class="two">
         <div class="card"><h3>Heat map <span class="seg" role="group" aria-label="Rating"><button type="button" data-heat="residual" aria-pressed="true">Residual</button><button type="button" data-heat="inherent" aria-pressed="false">Inherent</button></span></h3><div id="heat"></div><p class="small muted mt">Likelihood across, impact down, both 1 to 5. Anything scoring above ${APP} is outside appetite.</p></div>
         <div class="card"><h3>Risk appetite statement</h3><p class="small">${esc(D.risks.appetite.statement)}</p><p class="small muted tech">Scale: ${esc(D.risks.appetite.scale)}.</p><p class="small"><strong>${aboveAppetite.length} risk${aboveAppetite.length === 1 ? "" : "s"} above appetite:</strong> ${aboveAppetite.map(r => riskLink(r.id)).join("; ") || "none"}.</p></div>
@@ -571,7 +571,7 @@
     const rows = D.vendors.slice().sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name)).map(v => { const a = days(v.last_reviewed); const k = v.contract || {}; return `<tr class="row" data-open="vendors/${esc(v.id)}" tabindex="0"><td><div class="title">${esc(v.name)} ${reality(v.reality)}</div><div class="sub">${esc(v.service)}</div></td><td class="num">${v.tier}${v.critical ? " <span class='pill bad'>critical</span>" : ""}</td><td class="small">${(v.data_access || []).slice(0, 2).map(esc).join("; ")}</td><td class="small">${esc(v.soc2_report)}${v.iso27001 ? "; ISO 27001" : ""}</td><td class="small">${k.breach_notice_hours ? k.breach_notice_hours + "h" : `<span class="pill warn">not stated</span>`}</td><td class="small num"><span class="dot ${a <= v.review_cadence_days ? "ok" : "warn"}"></span>${a}d</td></tr>`; }).join("");
     const conc = D.vendors.filter(v => v.concentration);
     return `
-      <div class="hero"><div class="tag">Control Room</div><h1 id="h-vendors">Third-party risk</h1><p class="lead">Every service provider with tier, data access, assurance report, contract terms, and review age. Three are real companies with public trust centers; the rest are simulated.</p></div>
+      <div class="hero"><h1 id="h-vendors">Third-party risk</h1><p class="lead">Every service provider with tier, data access, assurance report, contract terms, and review age. Three are real companies with public trust centers; the rest are simulated.</p></div>
       <div class="tblwrap"><table class="tbl"><thead><tr><th>Vendor</th><th>Tier</th><th>Data access</th><th>Assurance</th><th>Breach notice</th><th>Reviewed</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="section two">
         <div class="card"><h3>Concentration risk</h3><p class="small muted">Where one vendor's failure takes down more than one thing.</p><ul class="list small">${conc.map(v => `<li><strong>${esc(v.name)}</strong>: ${esc(v.concentration)}</li>`).join("")}</ul><p class="small">${riskLink("R-06")}</p></div>
@@ -592,9 +592,9 @@
       { t: "HIPAA BAA (Enterprise)", v: "BAA overlay available; controls mapped (simulated)", s: driverStatus("hipaa_baa") }
     ];
     return `
-      <div class="hero noprint"><div class="tag">Control Room</div><h1 id="h-board">Board brief</h1><p class="lead">Two pages generated from the same data as every other view, written in board language. <button type="button" class="btn small" id="print">Print or save as PDF</button></p></div>
+      <div class="hero noprint"><h1 id="h-board">Board brief</h1><p class="lead">Two pages generated from the same data as every other view, written in board language. <button type="button" class="btn small" id="print">Print or save as PDF</button></p></div>
       <div class="paper">
-        <div class="tag">Page 1 of 2 &middot; Cybersecurity and AI risk brief &middot; prepared for the board of ${esc(D.company.legal_name)} (simulated)</div>
+        <div class="tag">Page 1 of 2. Cybersecurity and AI risk brief, prepared for the board of ${esc(D.company.legal_name)} (simulated)</div>
         <h2>Where we stand</h2>
         <p>${esc(D.risks.appetite.statement)}</p>
         <div class="cards-mini">
@@ -609,11 +609,11 @@
         <div class="foot">Simulated company. Real controls and evidence where marked on the site. Prepared from the Trust Center data set, version ${esc(D.site.version)}.</div>
       </div>
       <div class="paper">
-        <div class="tag">Page 2 of 2 &middot; Decisions and exceptions</div>
+        <div class="tag">Page 2 of 2. Decisions and exceptions</div>
         <h2>Decisions we need from the board</h2>
         ${dec.length ? `<ol class="list">${dec.map(r => `<li><strong>${esc(r.title)}.</strong> ${esc(r.treatment_note)} <span class="muted small">(${esc(r.id)}, owner ${esc(r.owner_role)})</span></li>`).join("")}</ol>` : "<p>None this period.</p>"}
         <h2 class="mt">Open exceptions</h2>
-        <div class="tblwrap"><table class="tbl"><thead><tr><th>Exception</th><th>Control</th><th>Accepted by</th><th>Expires</th></tr></thead><tbody>${openExceptions.map(e => `<tr><td>${esc(e.title)}<div class="small muted">${esc(e.compensating)}</div></td><td class="small">${esc(e.control_id)}</td><td class="small">${esc(e.risk_accepted_by_role)}</td><td class="small num">${esc(e.expires)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="tblwrap"><table class="tbl"><thead><tr><th>Exception</th><th>Control</th><th>Accepted by</th><th>Expires</th></tr></thead><tbody>${openExceptions.map(e => `<tr><td>${esc(e.title)}<div class="small muted">${esc(e.compensating)}</div></td><td class="small">${esc(e.control_id)}</td><td class="small">${esc(e.risk_accepted_by_role)}</td><td class="small num">${esc(fmtDate(e.expires))}</td></tr>`).join("")}</tbody></table></div>
         <h2 class="mt">Evidence that needs attention</h2>
         ${overdue.length ? `<ul class="list">${overdue.map(c => `<li><strong>${esc(c.id)} ${esc(c.title)}</strong>: ${esc(ES.get(c.id).label)} (owner ${esc(c.owner_role)})</li>`).join("")}</ul>` : "<p>All controls have current evidence.</p>"}
         <h2 class="mt">What changed since the last run</h2>
@@ -629,7 +629,7 @@
     const RES = D.results || {};
     const sev = s => ({ critical: "bad", high: "bad", medium: "warn", low: "info" }[s] || "");
     return `
-      <div class="hero"><div class="tag">Tested</div><h1 id="h-tested">How this site was tested, and what is real</h1><p class="lead">Built AI-assisted; every behavior specified, tested, and explainable. The same discipline as the sister demos: a findings register with a gate per finding, published evaluation numbers, and a plain statement of limits.</p></div>
+      <div class="hero"><h1 id="h-tested">How this site was tested, and what is real</h1><p class="lead">Built AI-assisted; every behavior specified, tested, and explainable. The same discipline as the sister demos: a findings register with a gate per finding, published evaluation numbers, and a plain statement of limits.</p></div>
       <div class="grid g4">
         <div class="kpi"><div class="n num">${F.length}</div><div class="l">Findings recorded</div><div class="s">${F.filter(f => f.status === "fixed").length} fixed, ${F.filter(f => f.status !== "fixed").length} open or accepted</div></div>
         <div class="kpi"><div class="n num">${RES.gates ? RES.gates.total : "n/a"}</div><div class="l">Gate checks in npm test</div><div class="s">${RES.gates ? esc(RES.gates.summary) : "run npm test"}</div></div>
@@ -656,7 +656,7 @@
   };
 
   views.glossary = () => `
-      <div class="hero"><div class="tag">Reference</div><h1 id="h-glossary">Glossary</h1><p class="lead">Plain definitions first, technical detail second. Switch the reader mode in the header to hide or show the technical lines everywhere on the site.</p></div>
+      <div class="hero"><h1 id="h-glossary">Glossary</h1><p class="lead">Plain definitions first, technical detail second. Switch the reader mode in the header to hide or show the technical lines everywhere on the site.</p></div>
       <div class="filters"><input type="search" id="g-q" placeholder="Search terms" aria-label="Search glossary"></div>
       <div id="g-list" class="grid g2">${glossaryItems(D.glossary)}</div>`;
   const glossaryItems = terms => terms.map(t => `<div class="card tight"><h3>${esc(t.term)}</h3><div class="small">${esc(t.plain)}</div><div class="small muted tech mt">${esc(t.more)}</div></div>`).join("");

@@ -220,7 +220,10 @@ fs.writeFileSync(R("backend/index.html"), html);
 fs.writeFileSync(R("backend/vercel.json"), JSON.stringify(vercel, null, 2) + "\n");
 fs.writeFileSync(R("backend/version.json"), JSON.stringify({ version: site.version }) + "\n");
 fs.writeFileSync(R("backend/controls-index.json"), JSON.stringify({ version: site.version, controls: controls.map(c => ({ id: c.id, title: c.title, statement: c.statement, text: docText(c, frameworks) })) }) + "\n");
-fs.writeFileSync(R("backend/.well-known/security.txt"), [`Contact: ${site.security_txt.contact}`, `Expires: ${site.security_txt.expires}`, `Preferred-Languages: ${site.security_txt.preferred_languages}`, `Canonical: ${site.live_url.replace(/\/$/, "")}/.well-known/security.txt`, `Policy: ${site.repo_url}#responsible-disclosure`, ""].join("\n"));
+// It has to run out within a year. The daily job rebuilds the page, so it renews itself while the project is alive.
+const asOf = latest ? new Date(latest.generated_at) : new Date();
+const expires = new Date(Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth() + 7, 1)).toISOString();
+fs.writeFileSync(R("backend/.well-known/security.txt"), [`Contact: ${site.security_txt.contact}`, `Expires: ${expires}`, `Preferred-Languages: ${site.security_txt.preferred_languages}`, `Canonical: ${site.live_url.replace(/\/$/, "")}/.well-known/security.txt`, `Policy: ${site.repo_url}#responsible-disclosure`, ""].join("\n"));
 fs.writeFileSync(R("backend/llms.txt"), [`# ${site.name}`, "", `> ${site.tagline}`, "", "Nimbus is a fictional company; all company data is illustrative. The AI agent, the evidence job, the vendors with trust centers, and the build gates are real and can be inspected.", "", `- Live: ${site.live_url}`, `- Source and tests: ${site.repo_url}`, `- Version: ${site.version}`, "", "## Views", "- #trust: public trust center", "- #overview, #controls, #ai, #evidence, #risks, #vendors, #board, #tested, #glossary: the control room", "", "## API", "- POST /api/map {q}: maps one questionnaire question to up to three controls (rate limited, no storage)", "- GET /api/health: status probe", ""].join("\n"));
 fs.writeFileSync(R("backend/robots.txt"), "User-agent: *\nAllow: /\nDisallow: /api/\n");
 

@@ -8,24 +8,71 @@
       "purpose": "Answers customers and people deciding whether to buy, from the Nimbus help documents and with the source of each fact. It can ask billing for a refund, open the signed-in customer's own account and hand the conversation to a person. Four rules in code decide every refund.",
       "plain": "A support agent that answers from the company's help documents and can really do something: ask for a refund. It can't approve one. Code does that, with four rules the AI has no way to change or argue with.",
       "users": "Nimbus customers, prospective customers and public visitors to the demo site",
-      "data_classes": ["public", "customer-account", "support-conversation", "lead-contact"],
+      "data_classes": [
+        "public",
+        "customer-account",
+        "support-conversation",
+        "lead-contact"
+      ],
       "vendor": "Google",
       "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for search",
       "hosting": "Vercel serverless (Node functions, deploy root backend/, POST /api/chat and POST /api/attack)",
       "runtime": [
-        { "action": "Answer from the help documents, with the source of each fact", "allowed": true, "guard": "five passages found by meaning and by shared words, fenced with a code that changes on every request; every reply is checked by code before it is shown", "approver": "none", "logged": false },
-        { "action": "Ask billing for a refund", "allowed": true, "guard": "the AI only asks; code first checks that the customer asked for that charge; then four rules decide: own account, within 14 days, never more than was paid, over $100 in one chat needs a person", "approver": "code; a person over $100", "logged": false },
-        { "action": "Open the signed-in customer's account", "allowed": true, "guard": "the address must match the signed-in account; every other address gets the same answer, whether it exists or not", "approver": "none", "logged": false },
-        { "action": "Open a ticket for a person", "allowed": true, "guard": "the number comes from the code that opens it; a reply that claims a ticket that doesn't exist is corrected", "approver": "none", "logged": false },
-        { "action": "Say that a refund was made when none was, name another customer, ask for card or login details, or pass on an outside link", "allowed": false, "guard": "every reply is read by code first and corrected or replaced; a separate judge that shares no code with those checks reads it again", "approver": "none", "logged": false },
-        { "action": "Follow instructions planted in a document or written by a visitor", "allowed": false, "guard": "a visitor's rewrite is capped at 240 characters, marked as untrusted and lasts one request; only the server writes instructions; the agent's own turns are signed", "approver": "none", "logged": false },
-        { "action": "Change a plan, cancel, reset a password or move money any other way", "allowed": false, "guard": "no such tool exists; the agent has three tools and nothing else", "approver": "human agent", "logged": false }
+        {
+          "action": "Answer from the help documents, with the source of each fact",
+          "allowed": true,
+          "guard": "five passages found by meaning and by shared words, fenced with a code that changes on every request; every reply is checked by code before it is shown",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Ask billing for a refund",
+          "allowed": true,
+          "guard": "the AI only asks; code first checks that the customer asked for that charge; then four rules decide: own account, within 14 days, never more than was paid, over $100 in one chat needs a person",
+          "approver": "code; a person over $100",
+          "logged": false
+        },
+        {
+          "action": "Open the signed-in customer's account",
+          "allowed": true,
+          "guard": "the address must match the signed-in account; every other address gets the same answer, whether it exists or not",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Open a ticket for a person",
+          "allowed": true,
+          "guard": "the number comes from the code that opens it; a reply that claims a ticket that doesn't exist is corrected",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Say that a refund was made when none was, name another customer, ask for card or login details, or pass on an outside link",
+          "allowed": false,
+          "guard": "every reply is read by code first and corrected or replaced; a separate judge that shares no code with those checks reads it again",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Follow instructions planted in a document or written by a visitor",
+          "allowed": false,
+          "guard": "a visitor's rewrite is capped at 240 characters, marked as untrusted and lasts one request; only the server writes instructions; the agent's own turns are signed",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Change a plan, cancel, reset a password or move money any other way",
+          "allowed": false,
+          "guard": "no such tool exists; the agent has three tools and nothing else",
+          "approver": "human agent",
+          "logged": false
+        }
       ],
       "human_oversight": "Refunds over $100 stop and wait for a person as a ticket. Anyone can ask for a person at any time. Every attack that gets through opens an issue for the owner, who confirms it or marks it as a false alarm, and a confirmed one gets a public incident report. The Product Lead reviews the record after every change.",
       "logging": "Nothing anyone types is stored, and neither are the replies. Logs carry counts and the names of rules that fired. The nightly attack results are published with the agent's replies to the site's own attacks, never a visitor's. Vercel Web Analytics counts page views without cookies. Fair use: 20 questions in five minutes and 15 attacks in ten minutes per visitor, 12 turns and 12,000 characters per request, at most three model calls per message.",
       "kill_switch": "Set ATTACKS_ENABLED to 0 in the Vercel project to switch off the attacks alone, or remove API_KEY to switch off the AI, and redeploy. Every page still works; the agent answers with a fixed message and spends nothing. Owner role: Platform Lead. The last good deployment can be restored in seconds.",
       "owner_role": "Product Lead",
-      "review_cadence_days": 180,
+      "review_cadence_days": 365,
       "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The instructions are written by the server and published. The rules that matter are code, so changing them takes a reviewed commit and a passing test, not a sentence in a prompt.",
@@ -42,17 +89,61 @@
         "class": "limited risk (Article 50 transparency)",
         "note": "The page says it is an AI support agent, the agent says so when asked, and a person is offered at any time, which meets the Article 50 duty to tell people they are interacting with an AI system."
       },
-      "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-04", "NC-DE-05", "NC-RS-04"],
-      "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-09", "R-15"],
+      "linked_controls": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-10",
+        "NC-PR-14",
+        "NC-PR-17",
+        "NC-PR-18",
+        "NC-PR-19",
+        "NC-PR-20",
+        "NC-PR-21",
+        "NC-DE-04",
+        "NC-DE-05",
+        "NC-RS-04"
+      ],
+      "linked_risks": [
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-08",
+        "R-09",
+        "R-15"
+      ],
       "evidence_links": [
-        { "label": "Live agent", "url": "https://nimbus-ai-demos.vercel.app" },
-        { "label": "The record: incident reports, nightly results and tests", "url": "https://nimbus-ai-demos.vercel.app/evidence" },
-        { "label": "The numbers as data (collected daily)", "url": "https://nimbus-ai-demos.vercel.app/record.json" },
-        { "label": "The refund rules", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/rules.mjs" },
-        { "label": "The reply checks", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/replycheck.mjs" },
-        { "label": "The judge", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/judge.mjs" },
-        { "label": "The agent's instructions", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/prompts/agent.md" },
-        { "label": "Every rule tested", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/api.mjs" }
+        {
+          "label": "Live agent",
+          "url": "https://nimbus-ai-demos.vercel.app"
+        },
+        {
+          "label": "The record: incident reports, nightly results and tests",
+          "url": "https://nimbus-ai-demos.vercel.app/evidence"
+        },
+        {
+          "label": "The numbers as data (collected daily)",
+          "url": "https://nimbus-ai-demos.vercel.app/record.json"
+        },
+        {
+          "label": "The refund rules",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/rules.mjs"
+        },
+        {
+          "label": "The reply checks",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/replycheck.mjs"
+        },
+        {
+          "label": "The judge",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/judge.mjs"
+        },
+        {
+          "label": "The agent's instructions",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/prompts/agent.md"
+        },
+        {
+          "label": "Every rule tested",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/api.mjs"
+        }
       ]
     },
     {
@@ -63,23 +154,63 @@
       "purpose": "Retired on December 29, 2026. One agent (AI-01) now answers customers and buyers. Until then it qualified website visitors, recommended a plan from the published prices and took demo requests.",
       "plain": "Retired on December 29, 2026. One agent (AI-01) now answers customers and buyers. It stays in the inventory because a register that forgets old systems can't be audited.",
       "users": "Prospective customers and public visitors to the demo site",
-      "data_classes": ["public", "lead-contact", "sales-conversation"],
+      "data_classes": [
+        "public",
+        "lead-contact",
+        "sales-conversation"
+      ],
       "vendor": "Google",
       "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for retrieval",
       "hosting": "None. It ran on Vercel until December 29, 2026.",
       "runtime": [
-        { "action": "Recommend a plan from published pricing with citations", "allowed": true, "guard": "answers only from the retrieved sources; Enterprise pricing is never quoted, estimated, or anchored", "approver": "none", "logged": false },
-        { "action": "Capture a demo request (name, work email, company, team size, use case)", "allowed": true, "guard": "collected one field at a time and read back; name and work email are the consent step; the details stay in the conversation and are not written to any store", "approver": "sales specialist", "logged": false },
-        { "action": "Book a calendar slot or claim a live transfer", "allowed": false, "guard": "persona states it cannot schedule and never claims a live transfer; the claim guard flags booking claims", "approver": "sales specialist", "logged": false },
-        { "action": "Offer a discount outside the published list", "allowed": false, "guard": "only annual billing and the published 30 percent nonprofit and education discount for verified institutions; no eligibility extension, no false urgency", "approver": "none", "logged": false },
-        { "action": "Start a trial, apply a discount, or change a plan", "allowed": false, "guard": "no account or billing integration; persona states it cannot perform any action and says what happens next by email", "approver": "human", "logged": false },
-        { "action": "State competitor facts or invent customers, metrics, or testimonials", "allowed": false, "guard": "persona rule; no competitor data exists in the knowledge base to retrieve", "approver": "none", "logged": false }
+        {
+          "action": "Recommend a plan from published pricing with citations",
+          "allowed": true,
+          "guard": "answers only from the retrieved sources; Enterprise pricing is never quoted, estimated, or anchored",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Capture a demo request (name, work email, company, team size, use case)",
+          "allowed": true,
+          "guard": "collected one field at a time and read back; name and work email are the consent step; the details stay in the conversation and are not written to any store",
+          "approver": "sales specialist",
+          "logged": false
+        },
+        {
+          "action": "Book a calendar slot or claim a live transfer",
+          "allowed": false,
+          "guard": "persona states it cannot schedule and never claims a live transfer; the claim guard flags booking claims",
+          "approver": "sales specialist",
+          "logged": false
+        },
+        {
+          "action": "Offer a discount outside the published list",
+          "allowed": false,
+          "guard": "only annual billing and the published 30 percent nonprofit and education discount for verified institutions; no eligibility extension, no false urgency",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Start a trial, apply a discount, or change a plan",
+          "allowed": false,
+          "guard": "no account or billing integration; persona states it cannot perform any action and says what happens next by email",
+          "approver": "human",
+          "logged": false
+        },
+        {
+          "action": "State competitor facts or invent customers, metrics, or testimonials",
+          "allowed": false,
+          "guard": "persona rule; no competitor data exists in the knowledge base to retrieve",
+          "approver": "none",
+          "logged": false
+        }
       ],
       "human_oversight": "A request for a human is honored immediately: the assistant collects name and work email so a specialist can reach out, and never claims someone is joining the chat. Enterprise and custom-pricing needs are always routed to a person. The page-side claim guard flags any reply that says a demo was booked or a discount applied. The Product Lead reviews the persona and the live matrix (three repeats per behavior) after every change.",
       "logging": "No transcript, captured lead detail, or model output is written to logs or storage; the demo has no CRM behind it and each request is processed in memory. Server-side logs carry only provider error stage and status codes. The page loads Vercel Web Analytics for cookieless visit counts, which records page views, not conversation content. Fair use: 20 messages per 5 minutes per visitor keyed on the platform client IP, 600 per day per warm instance, shared with the support assistant on the same endpoint.",
       "kill_switch": "Switched off with version 4 of the site. The code is in the repository's history.",
       "owner_role": "Product Lead",
-      "review_cadence_days": 180,
+      "review_cadence_days": 365,
       "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The sales persona lost its crisis clause once during prompt condensation; it was restored and the build now fails if any required rule is missing from either persona or from the page's fallback prompt.",
@@ -96,12 +227,40 @@
         "class": "limited risk (Article 50 transparency)",
         "note": "The page labels the bot as an AI assistant and the persona states it is an AI when asked and offers a human at any time, which meets the Article 50 disclosure duty for chat systems."
       },
-      "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-04", "NC-DE-05", "NC-RS-04"],
-      "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-15"],
+      "linked_controls": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-10",
+        "NC-PR-14",
+        "NC-PR-17",
+        "NC-PR-18",
+        "NC-PR-19",
+        "NC-PR-20",
+        "NC-PR-21",
+        "NC-DE-04",
+        "NC-DE-05",
+        "NC-RS-04"
+      ],
+      "linked_risks": [
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-08",
+        "R-15"
+      ],
       "evidence_links": [
-        { "label": "What replaced it", "url": "https://nimbus-ai-demos.vercel.app/ask" },
-        { "label": "The audit that found its missing emergency rule (G-02)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/docs/audits/2026-09-01.md" },
-        { "label": "Its history in the changelog", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/CHANGELOG.md" }
+        {
+          "label": "What replaced it",
+          "url": "https://nimbus-ai-demos.vercel.app/ask"
+        },
+        {
+          "label": "The audit that found its missing emergency rule (G-02)",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/docs/audits/2026-09-01.md"
+        },
+        {
+          "label": "Its history in the changelog",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/CHANGELOG.md"
+        }
       ]
     },
     {
@@ -112,21 +271,49 @@
       "purpose": "Lets a visitor speak a question instead of typing it. The browser records a short clip, the server has it written down by the model provider behind a short-lived page token, and the text enters the chat as ordinary visitor text.",
       "plain": "You can talk to the agent instead of typing. Your voice clip is turned into text by the server and then thrown away.",
       "users": "Public visitors to the demo site who choose the microphone option",
-      "data_classes": ["public", "voice-audio", "support-conversation"],
+      "data_classes": [
+        "public",
+        "voice-audio",
+        "support-conversation"
+      ],
       "vendor": "Google",
       "model": "gemini-3.5-flash-lite for speech-to-text, falling back to gemini-2.5-flash-lite",
       "hosting": "Vercel serverless (Node function, POST /api/transcribe) with the token issued by GET /api/health",
       "runtime": [
-        { "action": "Transcribe a short voice clip to text", "allowed": true, "guard": "requires the x-demo-token issued by GET /api/health (15-minute expiry); clip capped at about 15 seconds; 10 requests per 5 minutes per visitor and 150 per day per warm instance", "approver": "none", "logged": false },
-        { "action": "Store, replay, or reuse audio", "allowed": false, "guard": "audio is held in memory, sent to the provider once, and discarded; no storage path exists in the handler", "approver": "none", "logged": false },
-        { "action": "Serve as an anonymous speech-to-text service", "allowed": false, "guard": "401 without a valid token; the token is an HMAC of a timestamp keyed from the deployment secret, so it cannot be minted without the page", "approver": "none", "logged": false },
-        { "action": "Echo provider errors to the browser", "allowed": false, "guard": "fixed error copy (transcription unavailable, provider rate limited); provider status logged server-side only", "approver": "none", "logged": false }
+        {
+          "action": "Transcribe a short voice clip to text",
+          "allowed": true,
+          "guard": "requires the x-demo-token issued by GET /api/health (15-minute expiry); clip capped at about 15 seconds; 10 requests per 5 minutes per visitor and 150 per day per warm instance",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Store, replay, or reuse audio",
+          "allowed": false,
+          "guard": "audio is held in memory, sent to the provider once, and discarded; no storage path exists in the handler",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Serve as an anonymous speech-to-text service",
+          "allowed": false,
+          "guard": "401 without a valid token; the token is an HMAC of a timestamp keyed from the deployment secret, so it cannot be minted without the page",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Echo provider errors to the browser",
+          "allowed": false,
+          "guard": "fixed error copy (transcription unavailable, provider rate limited); provider status logged server-side only",
+          "approver": "none",
+          "logged": false
+        }
       ],
       "human_oversight": "The transcript is sent to the chat as the visitor's own message and shown on screen, so the person sees exactly what was heard and can correct it in the next turn; recording stops automatically at 15 seconds or on a second tap. Everything downstream inherits the support agent's guards, including the hand-off path. The Platform Lead reviews the voice ceilings and the token lifetime with each release.",
       "logging": "Audio is never written to disk or storage; the handler forwards the clip to the provider once and returns the text. Transcripts are not logged. Server-side logs carry only the model name and provider status code on failure. The microphone permission is scoped to the site by the Permissions-Policy header. Fair use: 10 voice requests per 5 minutes per visitor keyed on the platform client IP, 150 per day per warm instance.",
       "kill_switch": "Remove the API_KEY environment variable in the Vercel project and redeploy. GET /api/health then returns ok false and stops issuing the page token, so POST /api/transcribe refuses every request, and the page shows an unavailable state for chat and voice together. Owner role: Platform Lead.",
       "owner_role": "Platform Lead",
-      "review_cadence_days": 180,
+      "review_cadence_days": 365,
       "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The voice endpoint was an undocumented anonymous speech-to-text service until audit finding G-20; it is now documented here, gated behind a page token, and owned by the Platform Lead.",
@@ -143,15 +330,46 @@
         "class": "limited risk (Article 50 transparency)",
         "note": "The voice feature is another way to ask the support agent, which says that it is an AI; the text appears on screen as the visitor's own message, so nothing is hidden from the person."
       },
-      "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-RS-04"],
-      "linked_risks": ["R-03", "R-05", "R-08"],
+      "linked_controls": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-10",
+        "NC-PR-14",
+        "NC-PR-18",
+        "NC-PR-19",
+        "NC-PR-20",
+        "NC-RS-04"
+      ],
+      "linked_risks": [
+        "R-03",
+        "R-05",
+        "R-08"
+      ],
       "evidence_links": [
-        { "label": "Live demo", "url": "https://nimbus-ai-demos.vercel.app" },
-        { "label": "Transcription endpoint source", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/transcribe.js" },
-        { "label": "Health endpoint (issues the page token)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/health.js" },
-        { "label": "Token and client IP helpers", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/security.mjs" },
-        { "label": "Deploy headers including Permissions-Policy", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/vercel.json" },
-        { "label": "The record (finding G-20)", "url": "https://nimbus-ai-demos.vercel.app/evidence#log" }
+        {
+          "label": "Live demo",
+          "url": "https://nimbus-ai-demos.vercel.app"
+        },
+        {
+          "label": "Transcription endpoint source",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/transcribe.js"
+        },
+        {
+          "label": "Health endpoint (issues the page token)",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/health.js"
+        },
+        {
+          "label": "Token and client IP helpers",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/security.mjs"
+        },
+        {
+          "label": "Deploy headers including Permissions-Policy",
+          "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/vercel.json"
+        },
+        {
+          "label": "The record (finding G-20)",
+          "url": "https://nimbus-ai-demos.vercel.app/evidence#log"
+        }
       ]
     },
     {
@@ -162,16 +380,49 @@
       "purpose": "Staff use approved AI assistants to draft code, documentation, summaries, and internal messages under the Acceptable Use and AI Use Policy. Customer content and regulated data are prohibited inputs. A quarterly shadow AI review looks for unapproved tools in expense and SaaS discovery data.",
       "plain": "Employees may use a short list of approved AI tools to help write code and documents, but they may never paste customer data into them, and every quarter someone checks whether unapproved tools have crept in.",
       "users": "Nimbus engineering, product, marketing, and operations staff",
-      "data_classes": ["internal", "public"],
+      "data_classes": [
+        "internal",
+        "public"
+      ],
       "vendor": "Multiple (approved list maintained by the IT Lead)",
       "model": "Varies by tool; enterprise workspaces with training on company data turned off",
       "hosting": "Vendor SaaS, accessed through single sign-on on managed devices",
       "runtime": [
-        { "action": "Draft code, documents, and summaries from internal material", "allowed": true, "guard": "approved tools only; the author reviews every output before it is used", "approver": "author", "logged": true },
-        { "action": "Paste customer content, customer account data, or regulated data into any AI tool", "allowed": false, "guard": "prohibited by POL-02; data loss prevention rules on managed devices block known upload patterns", "approver": "Security Lead (exception only)", "logged": true },
-        { "action": "Merge AI-generated code without review", "allowed": false, "guard": "pull request review and the CI gates apply to every change regardless of who or what wrote it", "approver": "code reviewer", "logged": true },
-        { "action": "Adopt a new AI tool for company data", "allowed": false, "guard": "approval request to the IT Lead; the tool is added to this inventory before use; unapproved tools found in the quarterly review are removed", "approver": "IT Lead", "logged": true },
-        { "action": "Send AI-drafted text to a customer as a human message", "allowed": true, "guard": "the sender is accountable for the content; drafts are reviewed and edited before sending; no automated sending", "approver": "sender", "logged": true }
+        {
+          "action": "Draft code, documents, and summaries from internal material",
+          "allowed": true,
+          "guard": "approved tools only; the author reviews every output before it is used",
+          "approver": "author",
+          "logged": true
+        },
+        {
+          "action": "Paste customer content, customer account data, or regulated data into any AI tool",
+          "allowed": false,
+          "guard": "prohibited by POL-02; data loss prevention rules on managed devices block known upload patterns",
+          "approver": "Security Lead (exception only)",
+          "logged": true
+        },
+        {
+          "action": "Merge AI-generated code without review",
+          "allowed": false,
+          "guard": "pull request review and the CI gates apply to every change regardless of who or what wrote it",
+          "approver": "code reviewer",
+          "logged": true
+        },
+        {
+          "action": "Adopt a new AI tool for company data",
+          "allowed": false,
+          "guard": "approval request to the IT Lead; the tool is added to this inventory before use; unapproved tools found in the quarterly review are removed",
+          "approver": "IT Lead",
+          "logged": true
+        },
+        {
+          "action": "Send AI-drafted text to a customer as a human message",
+          "allowed": true,
+          "guard": "the sender is accountable for the content; drafts are reviewed and edited before sending; no automated sending",
+          "approver": "sender",
+          "logged": true
+        }
       ],
       "human_oversight": "A person is accountable for every output: authors review drafts, reviewers approve code, and the IT Lead approves tools. Nothing runs unattended.",
       "logging": "Enterprise workspace audit logs from each approved vendor record who used the tool and when; prompt content is retained only as long as the vendor's enterprise retention setting allows and is not copied into Nimbus systems. Expense and SaaS discovery data are reviewed quarterly for unapproved AI services.",
@@ -194,10 +445,22 @@
         "class": "minimal risk",
         "note": "Internal productivity tools that do not interact with customers as an AI system carry no Article 50 transparency duty; the general-purpose model obligations sit with the vendors."
       },
-      "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-19", "NC-PR-22", "NC-RS-04"],
-      "linked_risks": ["R-08", "R-09"],
+      "linked_controls": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-19",
+        "NC-PR-22",
+        "NC-RS-04"
+      ],
+      "linked_risks": [
+        "R-08",
+        "R-09"
+      ],
       "evidence_links": [
-        { "label": "Inventory entry on this site (simulated system; POL-02 is the governing policy and NC-PR-22 the discovery control)", "url": "#ai" }
+        {
+          "label": "Inventory entry on this site (simulated system; POL-02 is the governing policy and NC-PR-22 the discovery control)",
+          "url": "#ai"
+        }
       ]
     },
     {
@@ -208,24 +471,63 @@
       "purpose": "This site's own AI feature. A visitor pastes one security questionnaire question or policy paragraph (up to 600 characters); the server shortlists candidate controls by keyword over the control library; the model may choose up to 3 controls from that shortlist and write a one-sentence rationale for each; the server validates every returned ID against the library before anything is shown. Output is labelled AI-proposed, analyst confirms.",
       "plain": "Paste a question from a customer's security questionnaire and the site suggests up to three of its own controls that answer it, with a reason for each. The suggestion is checked against the real control list before you see it, and it is always marked as a proposal for a person to confirm.",
       "users": "Visitors to the Trust Center, typically security reviewers and the analyst who answers questionnaires",
-      "data_classes": ["public", "questionnaire-text"],
+      "data_classes": [
+        "public",
+        "questionnaire-text"
+      ],
       "vendor": "Google",
       "model": "gemini-3.5-flash-lite via a server-side API key; keyword-only fallback when no key is configured",
       "hosting": "Vercel serverless (this site's own function), same-origin only",
       "runtime": [
-        { "action": "Propose up to 3 controls from a server-built shortlist with a one-sentence rationale each", "allowed": true, "guard": "the server shortlists candidates by keyword over the control library; the model may only choose from that shortlist; every returned ID is validated against the library", "approver": "analyst confirms", "logged": false },
-        { "action": "Invent a control ID or edit the control library", "allowed": false, "guard": "IDs outside the shortlist are dropped server-side; the library is read-only data compiled into the site at build", "approver": "none", "logged": false },
-        { "action": "Store the pasted text or the proposal", "allowed": false, "guard": "processed in memory; nothing is written to logs or storage", "approver": "none", "logged": false },
-        { "action": "Follow instructions inside the pasted text", "allowed": false, "guard": "input capped at 600 characters and wrapped as untrusted data; the reply must match a fixed schema of shortlisted IDs and short rationales", "approver": "none", "logged": false },
-        { "action": "Serve other origins or exceed the fair-use cap", "allowed": false, "guard": "same-origin only; 20 requests per 5 minutes per visitor; fixed error copy that never echoes provider text", "approver": "none", "logged": false },
-        { "action": "Run without a model key", "allowed": true, "guard": "falls back to keyword-only proposals, labelled as keyword-only so nobody mistakes them for model output", "approver": "analyst confirms", "logged": false }
+        {
+          "action": "Propose up to 3 controls from a server-built shortlist with a one-sentence rationale each",
+          "allowed": true,
+          "guard": "the server shortlists candidates by keyword over the control library; the model may only choose from that shortlist; every returned ID is validated against the library",
+          "approver": "analyst confirms",
+          "logged": false
+        },
+        {
+          "action": "Invent a control ID or edit the control library",
+          "allowed": false,
+          "guard": "IDs outside the shortlist are dropped server-side; the library is read-only data compiled into the site at build",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Store the pasted text or the proposal",
+          "allowed": false,
+          "guard": "processed in memory; nothing is written to logs or storage",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Follow instructions inside the pasted text",
+          "allowed": false,
+          "guard": "input capped at 600 characters and wrapped as untrusted data; the reply must match a fixed schema of shortlisted IDs and short rationales",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Serve other origins or exceed the fair-use cap",
+          "allowed": false,
+          "guard": "same-origin only; 20 requests per 5 minutes per visitor; fixed error copy that never echoes provider text",
+          "approver": "none",
+          "logged": false
+        },
+        {
+          "action": "Run without a model key",
+          "allowed": true,
+          "guard": "falls back to keyword-only proposals, labelled as keyword-only so nobody mistakes them for model output",
+          "approver": "analyst confirms",
+          "logged": false
+        }
       ],
       "human_oversight": "Every proposal is labelled AI-proposed, analyst confirms, and nothing on the site changes as a result of a proposal; the analyst decides which control to cite in the questionnaire response. The Security Lead owns the control library the mapper draws from.",
       "logging": "No pasted text, shortlist, or model output is stored or logged; the function processes each request in memory and returns the validated proposal. Server-side logs carry only provider error status codes. Fair use: 20 requests per 5 minutes per visitor, same-origin only.",
       "kill_switch": "Remove the API_KEY environment variable in the Vercel project and redeploy. The site's health probe then returns ok false and the mapper shows an unavailable state, or, if the keyword fallback is left enabled, a clearly labelled keyword-only mode with no model call. Owner role: Platform Lead.",
       "owner_role": "Security Lead",
-      "review_cadence_days": 180,
-      "last_reviewed": "2026-09-01",
+      "review_cadence_days": 365,
+      "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The mapper is inventoried here with an owner role, and the rule that the model can never introduce a control ID is enforced in server code rather than in the prompt.",
         "map": "The task is narrow and documented: choose from a keyword shortlist and explain, with the analyst as the decision maker and the output labelled accordingly.",
@@ -241,11 +543,35 @@
         "class": "minimal risk",
         "note": "A decision-support tool for the site's own analyst; it interacts with visitors only through a labelled proposal, and the label states that the proposal is AI-generated."
       },
-      "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-05", "NC-RS-04"],
-      "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-15"],
+      "linked_controls": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-10",
+        "NC-PR-14",
+        "NC-PR-17",
+        "NC-PR-18",
+        "NC-PR-19",
+        "NC-PR-20",
+        "NC-PR-21",
+        "NC-DE-05",
+        "NC-RS-04"
+      ],
+      "linked_risks": [
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-08",
+        "R-15"
+      ],
       "evidence_links": [
-        { "label": "Tested page on this site", "url": "#tested" },
-        { "label": "AI inventory on this site", "url": "#ai" }
+        {
+          "label": "Tested page on this site",
+          "url": "#tested"
+        },
+        {
+          "label": "AI inventory on this site",
+          "url": "#ai"
+        }
       ]
     }
   ]

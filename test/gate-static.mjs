@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { ROOT, R, DASH, makeChecker } from "./lib.mjs";
+import { catchUp } from "../tools/simulated-staff.mjs";
 
 const { check, done } = makeChecker("static");
 const read = p => fs.readFileSync(R(p), "utf8");
@@ -88,10 +89,31 @@ const ev = fs.existsSync(R("evidence/latest.json")) ? JSON.parse(read("evidence/
 if (ev) {
   const networkOnly = new Set(["check.transport", "check.headers"]);
   const autos = [...new Set(controls.map(c => c.automation).filter(Boolean))].filter(a => !(ev.scope === "local-only" && networkOnly.has(a)) && !(ev.gates_included === false && a === "check.gates"));
-  const missing = autos.filter(a => !ev.checks.some(k => k.id === a || k.id.startsWith(a + ".")));
-  check(missing.length === 0, `every automated control has a check in the latest bundle (scope ${ev.scope || "full"})` + (missing.length ? " (missing: " + missing.join(", ") + ")" : ""));
+  // A new check has no result until the job has run once. Until then its controls stand on their last sign-off.
+  const missing = autos.filter(a => !ev.checks.some(k => k.id === a || k.id.startsWith(a + ".")) && !controls.filter(c => c.automation === a).every(c => c.last_evidence));
+  check(missing.length === 0, `every automated control has a check in the latest bundle, or a sign-off until its first run (scope ${ev.scope || "full"})` + (missing.length ? " (missing: " + missing.join(", ") + ")" : ""));
   check(ev.checks.every(k => ["pass", "warn", "fail"].includes(k.result) && k.id && k.observed && k.expected), "every evidence check has id, result, observed, expected");
 } else { check(true, "no evidence bundle yet (run npm run evidence)"); check(true, "evidence schema (skipped, no bundle)"); }
+// The made-up staff keep their paperwork current for good. Played forward day by day, nothing simulated may run out.
+{
+  const copy = f => JSON.parse(read(f));
+  const field = (t, k) => (t.match(new RegExp(`^${k}:\\s*(.+)$`, "m")) || [])[1];
+  const world = { controls: copy("data/controls.json").controls, vendors: copy("data/vendors.json").vendors, systems: copy("data/ai-systems.json").systems, exceptions: copy("data/exceptions.json").exceptions,
+    policies: fs.readdirSync(R("policies")).filter(f => /^POL-/.test(f)).map(f => { const t = read("policies/" + f); return { id: f, reality: field(t, "reality"), last_reviewed: field(t, "last_reviewed"), review_days: Number(field(t, "review_days")) }; }) };
+  const real = JSON.stringify([world.controls, world.vendors, world.systems, world.exceptions].map(l => l.filter(x => x.reality === "real")));
+  const gap = (a, d) => (Date.parse(d) - Date.parse(a)) / 86400000, late = new Set();
+  for (let n = 0; n < 730; n++) {
+    const today = new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    catchUp(world, today);
+    for (const c of world.controls) if (c.reality === "simulated" && !c.automation && !c.held && gap(c.last_evidence, today) > c.freshness_days) late.add(c.id);
+    for (const e of world.exceptions) if (e.expires < today) late.add(e.id);
+    for (const p of world.policies) if (gap(p.last_reviewed, today) > p.review_days * 0.8) late.add(p.id);
+    for (const v of [...world.vendors, ...world.systems]) if (v.reality === "simulated" && gap(v.last_reviewed, today) > v.review_cadence_days) late.add(v.id);
+  }
+  check(late.size === 0, "played forward two years, no simulated sign-off, review or exception runs out" + (late.size ? ": " + [...late].join(", ") : ""));
+  check(real === JSON.stringify([world.controls, world.vendors, world.systems, world.exceptions].map(l => l.filter(x => x.reality === "real"))), "the made-up staff never touch a real record");
+  check(world.controls.filter(c => c.held).every(c => c.reality === "simulated" && c.held.length > 20), "a control left overdue on purpose is simulated and says why");
+}
 const gold = JSON.parse(read("eval/mapper-gold.json")).items;
 check(gold.length >= 50 && gold.every(g => g.expected.every(id => controls.some(c => c.id === id))), "gold set has 50+ items and every expected id exists");
 check(fs.existsSync(R(".github/workflows/evidence.yml")) && /skip ci/.test(read(".github/workflows/evidence.yml")), "evidence workflow commits with [skip ci]");

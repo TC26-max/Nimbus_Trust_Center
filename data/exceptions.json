@@ -32,9 +32,10 @@
       "reason": "Discovery of unapproved AI services relies on the quarterly review of expense reports and browser-extension inventories. A software discovery and data-loss-prevention subscription would make this continuous, but it needs budget and an integration with the identity provider; the board decision is tracked under R-09.",
       "risk_accepted_by_role": "Chief Operating Officer",
       "opened": "2026-08-03",
-      "expires": "2026-12-31",
+      "expires": "2027-05-23",
       "compensating": "AI use policy with prohibited uses and an approval path (NC-GV-07); annual awareness training that covers pasting customer data into outside tools (NC-GV-06); an approved tool list in the AI inventory (NC-GV-08); the data inventory marks which classes may never leave company systems (NC-ID-02); the quarterly review is recorded with findings and removals.",
-      "reality": "simulated"
+      "reality": "simulated",
+      "renewed": "2026-12-24"
     },
     {
       "id": "EX-04",

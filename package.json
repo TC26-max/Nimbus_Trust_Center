@@ -1,6 +1,6 @@
 {
   "name": "nimbus-trust-center",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Nimbus Trust Center: a continuous-assurance GRC control room for a simulated company. Single generated page, one serverless function, a daily evidence job, gated and versioned.",
@@ -13,7 +13,7 @@
     "eval:live": "node eval/run.mjs --live",
     "evidence": "node eval/evidence-collect.mjs",
     "test": "npm run eval && npm run build && npm run gate:static && npm run gate:endpoint && npm run gate:ui",
-    "og": "python3 tools/og-image.py",
+    "og": "node tools/og-image.mjs",
     "shots": "node tools/screenshots.mjs",
     "deploy": "cd backend && npx vercel --prod"
   },
