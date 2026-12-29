@@ -63,6 +63,7 @@ check(styles.length === 1 && csp.includes(styles[0]) && !/style-src[^;]*unsafe-i
 check(/frame-ancestors 'none'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp), "CSP forbids framing, plugins, and base changes");
 const hdr = k => vercel.headers[0].headers.find(h => h.key === k);
 check(!!hdr("Strict-Transport-Security") && !!hdr("X-Content-Type-Options") && !!hdr("Referrer-Policy") && !!hdr("Permissions-Policy") && !!hdr("X-Frame-Options"), "HSTS, nosniff, referrer, permissions, and frame headers configured");
+check(!/<script[^>]*\bsrc=/.test(html), "the page loads no script from anywhere else, so it can't ask for one that isn't there");
 check(!/style="/.test(read("src/app.js")) && !/style="/.test(read("src/index.template.html")), "no inline style attributes in generated markup (hash-only style-src)");
 
 // 7. version stamps agree

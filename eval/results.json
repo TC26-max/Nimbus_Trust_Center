@@ -9,9 +9,9 @@
     }
   },
   "gates": {
-    "static": 28,
-    "total": 108,
-    "summary": "static 28, endpoint 33, ui 47",
+    "static": 29,
+    "total": 109,
+    "summary": "static 29, endpoint 33, ui 47",
     "endpoint": 33,
     "ui": 47
   }
