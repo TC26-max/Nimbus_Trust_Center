@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2026-12-29)
+
+- The same look as the agent it governs: a yellow safety band, black and white, and lettering drawn after road signs. Tables stack into cards on a phone.
+- Six more controls prove themselves. The daily job reads the agent's nightly attacks, its scored answers, its open problems and the newest test run (NC-DE-04, NC-DE-05, NC-ID-06, NC-RS-06, NC-PR-17, NC-PR-19).
+- A script does the made-up staff's paperwork, so that a simulated sign-off or exception can't go stale and stop the site (T-13). One control stays overdue on purpose.
+- The job also runs after a merge that changes the data or the checks, and it fails loudly when it can't publish.
+- Evidence reads as a sentence: "Checked today", "Signed off Oct 13, 2026", "Overdue since Jul 20, 2026".
+- `security.txt` renews itself while the daily job runs.
+
 ## 1.1.0 (2026-12-29)
 
 - The AI inventory describes the new Nimbus support agent: it can ask for a refund, and four rules in code decide. The sales assistant is marked as retired and stays on the register.

@@ -72,8 +72,9 @@ d.querySelector('.seg [data-reader="tech"]').click();
 check(d.documentElement.getAttribute("data-reader") === "tech" && w.localStorage.getItem("ntc-reader") === "tech", "Technical reader mode is set and remembered");
 d.querySelector('.seg [data-reader="plain"]').click();
 check(d.documentElement.getAttribute("data-reader") === "plain", "Plain reader mode restores");
+check(d.documentElement.getAttribute("data-mode") === "light", "the site opens in its light look, like the agent it governs");
 d.querySelector("#mode").click();
-check(d.documentElement.getAttribute("data-mode") === "light" && w.localStorage.getItem("ntc-mode") === "light", "theme toggle switches to light and remembers");
+check(d.documentElement.getAttribute("data-mode") === "dark" && w.localStorage.getItem("ntc-mode") === "dark", "theme toggle switches to dark and remembers");
 d.querySelector("#mode").click();
 
 // in-page mapper fallback (no backend reachable)

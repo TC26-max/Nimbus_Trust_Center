@@ -119,6 +119,16 @@
       "fix": "The number is labelled in-sample on the Tested page. A held-out set written without looking at the synonym list is the next step, and the model path is measured separately against the live endpoint.",
       "gate": "eval/run.mjs",
       "owasp": ""
+    },
+    {
+      "id": "T-13",
+      "title": "An invented expiry date would have stopped the real evidence",
+      "detail": "An expired exception fails the build by design. One of the made-up exceptions ran out on December 31, 2026, so from January 1 the daily job could not have published anything, and it was written to hide its own failure. Half of the simulated sign-offs had already gone overdue.",
+      "severity": "high",
+      "status": "fixed",
+      "fix": "A script does the made-up staff's paperwork before each run and never touches a real record. The job now fails loudly when it can't publish. Six real controls that waited for a person's sign-off are checked by the job instead.",
+      "gate": "test/gate-static.mjs: the site is played forward two years, day by day, and nothing simulated runs out",
+      "owasp": ""
     }
   ]
 }

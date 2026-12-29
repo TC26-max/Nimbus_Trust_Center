@@ -36,7 +36,9 @@ Keys used: `csf` (NIST CSF 2.0), `cis` (CIS Controls v8.1), `soc2` (SOC 2 TSC), 
   "reality": "real|simulated",
   "linked_risks": ["R-01"],
   "linked_policies": ["POL-01"],
-  "notes": "..."
+  "notes": "...",
+  "last_evidence": "2026-12-29",    // the last sign-off by hand; also stands in for a new check until its first run
+  "held": "..."                     // simulated only: left overdue on purpose, and why
 } ] }
 ```
 

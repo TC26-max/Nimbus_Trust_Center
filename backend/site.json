@@ -1,7 +1,7 @@
 {
   "name": "Nimbus Trust Center",
   "tagline": "Continuous assurance for a simulated company: real controls, live evidence, governed AI.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "live_url": "https://nimbus-trust-center.vercel.app",
   "repo_url": "https://github.com/TC26-max/Nimbus_Trust_Center",
   "attribution": "Emilio Rigales",
@@ -12,11 +12,10 @@
   ],
   "evidence_targets": [
     { "slug": "trust-center", "label": "This site", "url": "https://nimbus-trust-center.vercel.app", "self": true },
-    { "slug": "nimbus", "label": "Nimbus support agent", "url": "https://nimbus-ai-demos.vercel.app", "self": false }
+    { "slug": "nimbus", "label": "Nimbus support agent", "url": "https://nimbus-ai-demos.vercel.app", "repo": "TC26-max/Service_Agents_Demo", "self": false }
   ],
   "security_txt": {
     "contact": "https://github.com/TC26-max/Nimbus_Trust_Center/security/advisories/new",
-    "expires": "2027-09-01T00:00:00.000Z",
     "preferred_languages": "en"
   },
   "credentials": {

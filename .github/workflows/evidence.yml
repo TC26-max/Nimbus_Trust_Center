@@ -1,10 +1,14 @@
 name: evidence
 # The daily evidence job (control NC-DE-01). Checks the live sites and the repository, writes
 # evidence/<date>.json and evidence/latest.json, rebuilds the page with the bundle embedded, and commits.
-# The commit carries [skip ci] so it never re-triggers the test workflow (finding T-10).
+# First it does the paperwork of the made-up company's staff, so that their sign-offs don't go stale.
+# It also runs when a merge changes the data or the checks. Its own commit carries [skip ci] (finding T-10).
 on:
   schedule:
-    - cron: "0 6 * * *"
+    - cron: "41 6 * * *"
+  push:
+    branches: [main]
+    paths: ["data/**", "src/**", "eval/evidence-collect.mjs", "tools/simulated-staff.mjs", "build.mjs", ".github/workflows/evidence.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,12 +25,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node tools/simulated-staff.mjs
       - name: Collect evidence (runs npm test inside, then rebuilds the page)
-        run: node eval/evidence-collect.mjs || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # 2 means that a check failed, which the page shows. Anything else means that the job itself broke.
+        run: node eval/evidence-collect.mjs || [ $? -eq 2 ]
       - name: Commit the bundle and the rebuilt page
         run: |
           git config user.name "evidence-bot"
           git config user.email "evidence-bot@users.noreply.github.com"
-          git add evidence backend/index.html backend/vercel.json backend/controls-index.json backend/.well-known/security.txt eval/results.json docs/CROSSWALK.md
-          git diff --cached --quiet && echo "nothing changed" || git commit -m "evidence: daily bundle $(date -u +%Y-%m-%d) [skip ci]"
+          git add evidence data policies backend eval/results.json docs/CROSSWALK.md
+          git diff --cached --quiet && exit 0
+          git commit -m "evidence: daily bundle $(date -u +%Y-%m-%d) [skip ci]"
+          git pull --rebase --quiet
           git push

@@ -6,7 +6,7 @@ Nimbus is a fictional company; all company data is illustrative. The AI agent, t
 
 - Live: https://nimbus-trust-center.vercel.app
 - Source and tests: https://github.com/TC26-max/Nimbus_Trust_Center
-- Version: 1.1.0
+- Version: 1.2.0
 
 ## Views
 - #trust: public trust center

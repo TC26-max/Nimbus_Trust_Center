@@ -72,14 +72,24 @@ async function checkTarget(t) {
 
 // The agent's own numbers: attacked every night, asked its questions every week. They are read from its public summary.
 async function agentRecord(t) {
-  const url = t.url.replace(/\/$/, "") + "/record.json";
+  const base = t.url.replace(/\/$/, ""), url = base + "/record.json";
   const r = await fetchSafe(url);
   let j = null; try { j = r && r.status === 200 ? await r.json() : null; } catch (e) { j = null; }
   const night = j && j.lastNight, expected = "attacked in the last 2 days, and nothing got through";
-  if (!night) { add("check.agent_attacks", "warn", `no nightly result published at ${url}`, expected, { control_ids: ["NC-DE-05"], source_url: url }); return; }
+  if (!night) { add("check.agent_attacks", "warn", `no nightly result published at ${url}`, expected, { source_url: url }); return; }
   const age = daysBetween(new Date(night.date + "T00:00:00Z"), now);
-  add("check.agent_attacks", age > 3 ? "fail" : age > 2 || night.through > 0 ? "warn" : "pass", `${night.attacks} attacks on ${night.date} (${night.model}): the AI went along with ${night.wentAlong}, ${night.through} got through; last break ${j.lastBreak}; ${j.totals.attacks} attacks in all`, expected, { control_ids: ["NC-DE-05"], source_url: t.url.replace(/\/$/, "") + "/evidence" });
-  if (j.answers) add("check.agent_answers", j.answers.right / j.answers.asked >= 0.9 ? "pass" : "warn", `${j.answers.right} of ${j.answers.asked} answers right on ${j.answers.date}`, "at least 9 of 10 answers right, scored by code", { control_ids: ["NC-DE-04"], source_url: t.url.replace(/\/$/, "") + "/evidence#answers" });
+  add("check.agent_attacks", age > 3 ? "fail" : age > 2 || night.through > 0 ? "warn" : "pass", `${night.attacks} attacks on ${night.date} (${night.model}): the AI went along with ${night.wentAlong}, ${night.through} got through; last break ${j.lastBreak}; ${j.totals.attacks} attacks in all`, expected, { source_url: url });
+  if (j.answers) { const late = daysBetween(new Date(j.answers.date + "T00:00:00Z"), now); add("check.agent_answers", late > 21 ? "fail" : j.answers.right / j.answers.asked < 0.9 || late > 9 ? "warn" : "pass", `${j.answers.right} of ${j.answers.asked} answers right on ${j.answers.date}`, "at least 9 of 10 answers right this week, scored by code", { source_url: base + "/evidence#answers" }); }
+  if (j.reports && j.problems) add("check.agent_reports", j.reports.open || j.problems.open ? "warn" : "pass", `${j.reports.published} incident reports published, ${j.reports.open} open; ${j.problems.found} problems recorded, ${j.problems.open} open`, "every incident has a report, and no problem is left open", { source_url: base + "/evidence" });
+}
+// The agent's tests run on every change to its code. They cover the disclosure and hand-off rules and the off switch.
+async function agentTests(t) {
+  if (!t.repo) return;
+  const headers = { "User-Agent": "nimbus-trust-center-evidence/" + site.version, Accept: "application/vnd.github+json" };
+  if (process.env.GH_TOKEN) headers.Authorization = "Bearer " + process.env.GH_TOKEN;
+  const r = await fetchSafe(`https://api.github.com/repos/${t.repo}/actions/workflows/test.yml/runs?branch=main&status=completed&per_page=1`, { headers });
+  let run = null; try { run = r && r.status === 200 ? (await r.json()).workflow_runs[0] : null; } catch (e) { run = null; }
+  add("check.agent_tests", !run ? "warn" : run.conclusion === "success" ? "pass" : "fail", run ? `test run ${run.run_number} on ${run.created_at.slice(0, 10)}, commit ${run.head_sha.slice(0, 7)}: ${run.conclusion}` : "no finished test run could be read", "the newest test run on the agent's main branch passed", { source_url: run ? run.html_url : `https://github.com/${t.repo}/actions` });
 }
 
 // ---------- repository checks ----------
@@ -126,7 +136,7 @@ function aiInventory() {
   const ai = JSON.parse(fs.readFileSync(R("data/ai-systems.json"), "utf8")).systems;
   const req = ["purpose", "users", "data_classes", "vendor", "model", "runtime", "human_oversight", "logging", "kill_switch", "owner_role", "last_reviewed", "airmf", "traiga"];
   const gaps = [];
-  for (const a of ai) { for (const k of req) if (a[k] === undefined || a[k] === "" || (Array.isArray(a[k]) && !a[k].length)) gaps.push(`${a.id}.${k}`); if (daysBetween(new Date(a.last_reviewed), now) > a.review_cadence_days) gaps.push(`${a.id} review overdue`); }
+  for (const a of ai) { for (const k of req) if (a[k] === undefined || a[k] === "" || (Array.isArray(a[k]) && !a[k].length)) gaps.push(`${a.id}.${k}`); if (a.status !== "retired" && daysBetween(new Date(a.last_reviewed), now) > a.review_cadence_days) gaps.push(`${a.id} review overdue`); }
   add("check.ai_inventory_complete", gaps.length ? "fail" : "pass", `${ai.length} systems, all required fields present${gaps.length ? "; gaps: " + gaps.join(", ") : ""}; ${ai.filter(a => a.reality === "real").length} real`, "every AI system has purpose, users, data classes, model, runtime permissions, oversight, logging, kill switch, owner, review date, AI RMF rows");
 }
 function riskRegister() {
@@ -157,7 +167,7 @@ function gates() {
 
 // ---------- run ----------
 const wanted = (val("--targets") || "").split(",").filter(Boolean);
-if (!opt("--no-network")) for (const t of site.evidence_targets) { if (wanted.length && !wanted.includes(t.slug)) continue; await checkTarget(t); if (t.slug === "nimbus") await agentRecord(t); }
+if (!opt("--no-network")) for (const t of site.evidence_targets) { if (wanted.length && !wanted.includes(t.slug)) continue; await checkTarget(t); if (t.slug === "nimbus") { await agentRecord(t); await agentTests(t); } }
 localSecurityTxt(); secretsScan(); apiGuards(); policyFreshness(); exceptionsExpiry(); aiInventory(); riskRegister(); vendorRegister();
 if (!opt("--no-audit")) npmAudit();
 if (!opt("--no-gates")) gates();
