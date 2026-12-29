@@ -1,6 +1,6 @@
 # Nimbus Trust Center: continuous assurance for a simulated company
 
-_Live at **https://nimbus-trust-center.vercel.app** · Privately built for demonstration and portfolio purposes only · v1.0.0_
+_Live at **https://nimbus-trust-center.vercel.app** · Privately built for demonstration and portfolio purposes only · v1.0.1_
 
 **Nimbus** is a fictional work-management SaaS company. This site is its trust center and, behind it, the governance, risk, and compliance control room that a small company would run in 2026: one control library crosswalked to four frameworks, an AI system inventory with runtime permissions and a kill switch, a daily evidence job, a risk register with one quantified scenario, a vendor register, and a board brief. The AI assistants it governs are real (the sister demo, Nimbus AI Assistants); the company is simulated, and every card says which is which.
 
@@ -29,7 +29,7 @@ NIST CSF 2.0 (all six functions, Govern included), CIS Controls v8.1 with IG fla
 - `data/*.json` and `policies/*.md` are the single source. `node build.mjs` validates them (schema, every cross-reference, framework IDs, expired exceptions, AI inventory completeness, dash characters, city leak, attribution count) and assembles `backend/index.html` and `backend/vercel.json` with a Content-Security-Policy that pins the SHA-256 of each inline script and of the stylesheet. Generated files are never hand-edited. The build is deterministic.
 - `backend/api/map.js`: the control mapper. Keyword shortlist (BM25 with a synonym map, `backend/lib/rank.mjs`), model choice restricted to the shortlist, server-side validation of every returned id, keyword fallback when there is no key or the provider fails, fair-use limiter keyed on the platform client IP, input cap, POST only, same-origin CORS, fixed error copy, nothing stored. `backend/api/health.js`: token-free probe that drives the status pill and proves the kill switch state.
 - `eval/evidence-collect.mjs`: the daily job. Transport and browser hardening headers on the live sites, security.txt, dependency audit, gate results, secret scan, policy and exception freshness, AI inventory completeness, risk and vendor register checks. Writes `evidence/<date>.json` and `evidence/latest.json`, rebuilds the page, and `.github/workflows/evidence.yml` commits with `[skip ci]`.
-- Provider-flexible by environment variable (`PROVIDER`, `API_KEY`, `CHAT_MODEL`); currently Google Gemini 2.5 Flash with reasoning disabled. Deploy root is `backend/`; see `GO-LIVE.md`.
+- Provider-flexible by environment variable (`PROVIDER`, `API_KEY`, `CHAT_MODEL`); currently Google Gemini 3.5 Flash-Lite. Deploy root is `backend/`; see `docs/DEPLOY.md`.
 - Zero runtime dependencies. Dev dependencies: jsdom (UI gate) and, optionally, Playwright (screenshots under the deploy CSP).
 
 ## Tests and gates
@@ -58,8 +58,8 @@ Report a vulnerability through the security advisory form on this repository (li
 
 `backend/` (deploy root: page, api, lib, site.json, og-image, favicon, llms.txt, robots.txt, .well-known) · `src/` (page template and script) · `data/` (controls, frameworks, AI systems, risks, scenario, vendors, exceptions, glossary, company, findings) · `policies/` · `evidence/` (bundles) · `eval/` (gold set, runner, evidence collector, results) · `test/` (gates and harness) · `tools/` (og-image, screenshots, overflow check) · `docs/` (data model, crosswalk, interview explainer) · `build.mjs`, `GO-LIVE.md`, `CHANGELOG.md`.
 
-## Sister project
+## Companion project
 
-Nimbus AI Assistants (Grounded): the retrieval-grounded support and sales assistants this site governs, with their own 24-finding register. Linked from the site footer.
+[Nimbus](https://nimbus-ai-demos.vercel.app): the AI assistants this site governs, live since June 2026, with their own public register of what broke and how it was fixed. Source: [Service_Agents_Demo](https://github.com/TC26-max/Service_Agents_Demo).
 
 > Nimbus is fictional; all company data is illustrative. Please do not enter real personal, customer, or payment information.

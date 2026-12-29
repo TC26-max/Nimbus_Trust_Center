@@ -5,7 +5,7 @@
       "name": "Google",
       "reality": "real",
       "service": "large language model API for the AI assistants and the control mapper",
-      "plain": "Google supplies the AI model (Gemini 2.5 Flash) behind the assistants and the control mapper. Conversation text passes through its service while an answer is generated; no customer account data is sent.",
+      "plain": "Google supplies the AI model (Gemini 3.5 Flash-Lite) behind the assistants and the control mapper. Conversation text passes through its service while an answer is generated; no customer account data is sent.",
       "tier": 1,
       "data_access": ["support and sales conversation text in transit", "no customer account data"],
       "critical": true,

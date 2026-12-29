@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (2026-12-28)
+
+- The AI system inventory, the vendor register and the README name the model that answers: Gemini 3.5 Flash-Lite. Google retired Gemini 2.5 Flash on December 1, 2026 and had been answering its requests with the newer model.
+- The control mapper asks for the current model by name even where the old one is still configured, and `/api/health` reports it.
+- Setup notes moved to `docs/DEPLOY.md`.
+
 ## 1.0.0 (2026-09-15)
 
 First release.
