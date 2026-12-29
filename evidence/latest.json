@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T05:21:30.123Z",
+  "generated_at": "2026-12-29T05:29:17.193Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-52455747960",
-  "source_commit": "9b165616626e1569a4ce6ae20f06982338b0b493",
+  "run_id": "gh-52456716865",
+  "source_commit": "b723f2f0aa8a92aaa81382d1ca83c834f726a30e",
   "targets": [
     {
       "slug": "trust-center",
@@ -33,7 +33,7 @@
         "NC-PR-07"
       ],
       "result": "pass",
-      "observed": "CSP present; script-src hash-pinned; frame-ancestors set; 430 chars",
+      "observed": "CSP present; script-src hash-pinned; frame-ancestors set; 376 chars",
       "expected": "Content-Security-Policy present with hash-pinned or self-only script-src",
       "source_url": "https://nimbus-trust-center.vercel.app"
     },
@@ -234,7 +234,7 @@
         "NC-PR-20"
       ],
       "result": "pass",
-      "observed": "npm test exit 0; 108 checks: static 28, endpoint 33, ui 47",
+      "observed": "npm test exit 0; 109 checks: static 29, endpoint 33, ui 47",
       "expected": "build, eval and all gates pass",
       "source_url": "https://github.com/TC26-max/Nimbus_Trust_Center/actions"
     },
@@ -244,7 +244,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-29T05:21:30.123Z with 23 checks",
+      "observed": "evidence job ran at 2026-12-29T05:29:17.193Z with 23 checks",
       "expected": "daily run recorded"
     }
   ]
