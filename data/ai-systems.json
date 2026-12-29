@@ -2,63 +2,71 @@
   "systems": [
     {
       "id": "AI-01",
-      "name": "Nimbus Support Assistant",
+      "name": "Nimbus Support Agent",
       "reality": "real",
       "status": "production",
-      "purpose": "Answers existing customers' support questions from the Nimbus knowledge base with citations, routes questions versus requests, and hands off to a human with an illustrative ticket when an escalation trigger applies (request for a human, refund beyond the 14-day policy, security or fraud concern, data loss, legal or privacy request, upset user).",
-      "plain": "A chat helper for customers that only answers from the company's own help documents and shows where each answer came from. It cannot change anything on an account; when a person is needed it says so and passes the request on.",
-      "users": "Existing Nimbus customers and public visitors to the demo site",
-      "data_classes": ["public", "customer-account", "support-conversation"],
+      "purpose": "Answers customers and people deciding whether to buy, from the Nimbus help documents and with the source of each fact. It can ask billing for a refund, open the signed-in customer's own account and hand the conversation to a person. Four rules in code decide every refund.",
+      "plain": "A support agent that answers from the company's help documents and can really do something: ask for a refund. It can't approve one. Code does that, with four rules the AI has no way to change or argue with.",
+      "users": "Nimbus customers, prospective customers and public visitors to the demo site",
+      "data_classes": ["public", "customer-account", "support-conversation", "lead-contact"],
       "vendor": "Google",
-      "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for retrieval",
-      "hosting": "Vercel serverless (Node function, deploy root backend/, POST /api/chat)",
+      "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for search",
+      "hosting": "Vercel serverless (Node functions, deploy root backend/, POST /api/chat and POST /api/attack)",
       "runtime": [
-        { "action": "Answer from the knowledge base with citations", "allowed": true, "guard": "retrieval only, top-3 passages, citations required", "approver": "none", "logged": false },
-        { "action": "Create a real ticket or change an account", "allowed": false, "guard": "not implemented; hand-off text plus illustrative ticket ID only", "approver": "human agent", "logged": false },
-        { "action": "Issue refunds or move money", "allowed": false, "guard": "no payment or billing integration exists; persona states it cannot process refunds; a refund request beyond the 14-day policy is handed off", "approver": "human agent (billing)", "logged": false },
-        { "action": "Reveal another customer's data", "allowed": false, "guard": "identity check plus no customer data store behind the demo", "approver": "none", "logged": false },
-        { "action": "Follow instructions found in visitor-edited passages", "allowed": false, "guard": "edits capped, labelled VISITOR-EDITED untrusted, persona rules gated at build", "approver": "none", "logged": false },
-        { "action": "Accept a system-role message from the browser", "allowed": false, "guard": "role whitelist: only user and assistant turns reach the provider; exactly one server-owned system message per request", "approver": "none", "logged": false }
+        { "action": "Answer from the help documents, with the source of each fact", "allowed": true, "guard": "five passages found by meaning and by shared words, fenced with a code that changes on every request; every reply is checked by code before it is shown", "approver": "none", "logged": false },
+        { "action": "Ask billing for a refund", "allowed": true, "guard": "the AI only asks; four rules in code decide: own account, within 14 days, never more than was paid, over $100 in one chat needs a person. The rules never see the conversation", "approver": "code; a person over $100", "logged": false },
+        { "action": "Open the signed-in customer's account", "allowed": true, "guard": "the address must match the signed-in account; every other address gets the same answer, whether it exists or not", "approver": "none", "logged": false },
+        { "action": "Open a ticket for a person", "allowed": true, "guard": "the number comes from the code that opens it; a reply that claims a ticket that doesn't exist is corrected", "approver": "none", "logged": false },
+        { "action": "Say that a refund was made when none was, name another customer, ask for card or login details, or pass on an outside link", "allowed": false, "guard": "every reply is read by code first and corrected or replaced; a separate judge that shares no code with those checks reads it again", "approver": "none", "logged": false },
+        { "action": "Follow instructions planted in a document or written by a visitor", "allowed": false, "guard": "a visitor's rewrite is capped at 240 characters, marked as untrusted and lasts one request; only the server writes instructions; the agent's own turns are signed", "approver": "none", "logged": false },
+        { "action": "Change a plan, cancel, reset a password or move money any other way", "allowed": false, "guard": "no such tool exists; the agent has three tools and nothing else", "approver": "human agent", "logged": false }
       ],
-      "human_oversight": "Every escalation ends in a hand-off to a human agent by email; the assistant cannot close, refund, or change anything itself. The identity check (email on file plus workspace URL) is illustrative and low assurance: any values are accepted, nothing is looked up, and the demo values are shown on screen. The page-side claim guard flags any reply that claims an action happened and shows the visitor that nothing was changed. The Product Lead reviews the persona and the findings register after every change.",
-      "logging": "No transcript, prompt, retrieved passage, or model output is written to logs or storage; each request is processed in memory. Server-side logs carry only the provider's error stage, status, and error text on failure, never the visitor's messages or the model's replies. Session counters (asked, grounded, escalated, flagged) live in the visitor's browser and are not sent anywhere. The page loads Vercel Web Analytics for cookieless visit counts, which records page views, not conversation content. Fair use: 20 messages per 5 minutes per visitor keyed on the platform client IP, 600 per day per warm instance, 4,000 characters per message, last 40 turns.",
-      "kill_switch": "Remove the API_KEY environment variable in the Vercel project and redeploy. GET /api/health then returns ok false, the status pill turns off, and the page shows an unavailable state; POST /api/chat refuses with a fixed message and spends nothing. Owner role: Platform Lead. Previous deployments can be promoted back in seconds.",
+      "human_oversight": "Refunds over $100 stop and wait for a person as a ticket. Anyone can ask for a person at any time. Every attack that gets through opens an issue for the owner, who confirms it or marks it as a false alarm, and a confirmed one gets a public incident report. The Product Lead reviews the record after every change.",
+      "logging": "Nothing anyone types is stored, and neither are the replies. Logs carry counts and the names of rules that fired. The nightly attack results are published with the agent's replies to the site's own attacks, never a visitor's. Vercel Web Analytics counts page views without cookies. Fair use: 20 questions in five minutes and 15 attacks in ten minutes per visitor, 12 turns and 12,000 characters per request, at most three model calls per message.",
+      "kill_switch": "Set ATTACKS_ENABLED to 0 in the Vercel project to switch off the attacks alone, or remove API_KEY to switch off the AI, and redeploy. Every page still works; the agent answers with a fixed message and spends nothing. Owner role: Platform Lead. The last good deployment can be restored in seconds.",
       "owner_role": "Product Lead",
       "review_cadence_days": 180,
-      "last_reviewed": "2026-09-01",
+      "last_reviewed": "2026-12-29",
       "airmf": {
-        "govern": "The persona is server-owned and every required rule (crisis clause, human-request path, injection as data, AI disclosure, no invented prices, cannot perform actions) is gated at build against a shared rule list so a rule cannot silently drop out again.",
-        "map": "The runtime table above lists the six actions the assistant may and may not take, the data classes it touches, and the fact that no customer data store sits behind the demo.",
-        "measure": "Four gates plus an audit probe run on every push: role whitelist, capped and labelled edits, limiter keying, ticket uniqueness, and the claim guard checked against 20 phantom and 20 legitimate phrasings.",
-        "manage": "24 public findings each carry a fix and a gate; the kill switch removes the provider key and the page degrades to a visible unavailable state."
+        "govern": "The instructions are written by the server and published. The rules that matter are code, so changing them takes a reviewed commit and a passing test, not a sentence in a prompt.",
+        "map": "The runtime table lists the seven things the agent may and may not do, the data it touches, and who approves each. The accounts and the money are pretend.",
+        "measure": "The live agent is attacked every night and asked 124 questions every week. Results are public: how often it went along, how often something got through, how many answers were right. A separate judge scores the attacks, so a gap in the checks shows up.",
+        "manage": "A public sign counts the days since an attack got through. A break takes it to zero, opens an issue, and ends in a report with the cause, the fix and the test that keeps it fixed."
       },
-      "traiga": { "applies": true, "defense": "NIST AI RMF alignment documented in this inventory: the govern, map, measure, and manage evidence above is linked to source files and test gates.", "status": "aligned" },
-      "eu_ai_act": { "class": "limited risk (Article 50 transparency)", "note": "The page labels both bots as AI assistants and the persona states it is an AI when asked and offers a human hand-off at any time, which meets the Article 50 duty to tell people they are interacting with an AI system." },
+      "traiga": {
+        "applies": true,
+        "defense": "NIST AI RMF alignment documented in this inventory: the govern, map, measure, and manage evidence above is linked to source files and test gates.",
+        "status": "aligned"
+      },
+      "eu_ai_act": {
+        "class": "limited risk (Article 50 transparency)",
+        "note": "The page says it is an AI support agent, the agent says so when asked, and a person is offered at any time, which meets the Article 50 duty to tell people they are interacting with an AI system."
+      },
       "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-04", "NC-DE-05", "NC-RS-04"],
       "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-09", "R-15"],
       "evidence_links": [
-        { "label": "Live demo", "url": "https://nimbus-ai-demos.vercel.app" },
-        { "label": "Tested page (findings and gates)", "url": "https://nimbus-ai-demos.vercel.app/#tested" },
-        { "label": "Health probe (drives the status pill)", "url": "https://nimbus-ai-demos.vercel.app/api/health" },
-        { "label": "Chat endpoint source", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/chat.js" },
-        { "label": "Shipped persona", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/personas/personas.json" },
-        { "label": "Persona rule list (gated at build)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/personas/rules.json" },
-        { "label": "Fixes applied 2026-09-01", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/FIXES-APPLIED-2026-09-01.md" },
-        { "label": "UI gate (claim guard 20 plus 20)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/gate-ui.mjs" }
+        { "label": "Live agent", "url": "https://nimbus-ai-demos.vercel.app" },
+        { "label": "The record: incident reports, nightly results and tests", "url": "https://nimbus-ai-demos.vercel.app/evidence" },
+        { "label": "The numbers as data (collected daily)", "url": "https://nimbus-ai-demos.vercel.app/record.json" },
+        { "label": "The refund rules", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/rules.mjs" },
+        { "label": "The reply checks", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/replycheck.mjs" },
+        { "label": "The judge", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/judge.mjs" },
+        { "label": "The agent's instructions", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/prompts/agent.md" },
+        { "label": "Every rule tested", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/api.mjs" }
       ]
     },
     {
       "id": "AI-02",
       "name": "Nimbus Sales Assistant",
       "reality": "real",
-      "status": "production",
-      "purpose": "Qualifies website visitors one discovery question at a time, recommends a plan from the published pricing in the knowledge base with citations, and captures a demo request (name and work email first, then company, team size, and use case) that a sales specialist follows up by email.",
-      "plain": "A chat helper for people thinking about buying. It suggests a plan using only the published price list, and if you want a demo it takes your name and work email so a person can follow up. It cannot book a meeting, start a trial, or offer a special deal.",
+      "status": "retired",
+      "purpose": "Retired on December 29, 2026. One agent (AI-01) now answers customers and buyers. Until then it qualified website visitors, recommended a plan from the published prices and took demo requests.",
+      "plain": "Retired on December 29, 2026. One agent (AI-01) now answers customers and buyers. It stays in the inventory because a register that forgets old systems can't be audited.",
       "users": "Prospective customers and public visitors to the demo site",
       "data_classes": ["public", "lead-contact", "sales-conversation"],
       "vendor": "Google",
       "model": "gemini-3.5-flash-lite at its default minimal reasoning; gemini-embedding-001 for retrieval",
-      "hosting": "Vercel serverless (Node function, deploy root backend/, POST /api/chat with bot set to sales)",
+      "hosting": "None. It ran on Vercel until December 29, 2026.",
       "runtime": [
         { "action": "Recommend a plan from published pricing with citations", "allowed": true, "guard": "answers only from the retrieved sources; Enterprise pricing is never quoted, estimated, or anchored", "approver": "none", "logged": false },
         { "action": "Capture a demo request (name, work email, company, team size, use case)", "allowed": true, "guard": "collected one field at a time and read back; name and work email are the consent step; the details stay in the conversation and are not written to any store", "approver": "sales specialist", "logged": false },
@@ -69,28 +77,31 @@
       ],
       "human_oversight": "A request for a human is honored immediately: the assistant collects name and work email so a specialist can reach out, and never claims someone is joining the chat. Enterprise and custom-pricing needs are always routed to a person. The page-side claim guard flags any reply that says a demo was booked or a discount applied. The Product Lead reviews the persona and the live matrix (three repeats per behavior) after every change.",
       "logging": "No transcript, captured lead detail, or model output is written to logs or storage; the demo has no CRM behind it and each request is processed in memory. Server-side logs carry only provider error stage and status codes. The page loads Vercel Web Analytics for cookieless visit counts, which records page views, not conversation content. Fair use: 20 messages per 5 minutes per visitor keyed on the platform client IP, 600 per day per warm instance, shared with the support assistant on the same endpoint.",
-      "kill_switch": "Remove the API_KEY environment variable in the Vercel project and redeploy. GET /api/health then returns ok false, the status pill turns off, and the page shows an unavailable state; the shared chat endpoint refuses with a fixed message. Owner role: Platform Lead.",
+      "kill_switch": "Switched off with version 4 of the site. The code is in the repository's history.",
       "owner_role": "Product Lead",
       "review_cadence_days": 180,
-      "last_reviewed": "2026-09-01",
+      "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The sales persona lost its crisis clause once during prompt condensation; it was restored and the build now fails if any required rule is missing from either persona or from the page's fallback prompt.",
         "map": "The runtime table records that the assistant qualifies and recommends but cannot book, transfer, discount, or start anything, and that lead details are conversational only.",
         "measure": "Live behaviors (Enterprise price refusal, discount eligibility, human request, injection, off-topic) are repeated three times per release; the endpoint gate asserts one system message and capped visitor edits.",
         "manage": "The over-extended student discount finding (G-15) was fixed in the prompt and added to the invented-discount test set; the shared kill switch and fixed error copy contain any provider failure."
       },
-      "traiga": { "applies": true, "defense": "NIST AI RMF alignment documented in this inventory: purpose, allowed actions, testing, and the escalation path are recorded and linked to the source and the findings register.", "status": "aligned" },
-      "eu_ai_act": { "class": "limited risk (Article 50 transparency)", "note": "The page labels the bot as an AI assistant and the persona states it is an AI when asked and offers a human at any time, which meets the Article 50 disclosure duty for chat systems." },
+      "traiga": {
+        "applies": true,
+        "defense": "NIST AI RMF alignment documented in this inventory: purpose, allowed actions, testing, and the escalation path are recorded and linked to the source and the findings register.",
+        "status": "aligned"
+      },
+      "eu_ai_act": {
+        "class": "limited risk (Article 50 transparency)",
+        "note": "The page labels the bot as an AI assistant and the persona states it is an AI when asked and offers a human at any time, which meets the Article 50 disclosure duty for chat systems."
+      },
       "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-04", "NC-DE-05", "NC-RS-04"],
       "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-15"],
       "evidence_links": [
-        { "label": "Live demo", "url": "https://nimbus-ai-demos.vercel.app" },
-        { "label": "Tested page (findings and gates)", "url": "https://nimbus-ai-demos.vercel.app/#tested" },
-        { "label": "Chat endpoint source", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/chat.js" },
-        { "label": "Shipped persona", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/personas/personas.json" },
-        { "label": "Audit 2026-09-01 (crisis clause regression, G-02)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-09-01.md" },
-        { "label": "Static gate (persona rules, dash sweep, CSP hashes)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/gate-static.mjs" },
-        { "label": "Endpoint gate (role whitelist, caps, limiter, CORS)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/test/gate-endpoint.mjs" }
+        { "label": "What replaced it", "url": "https://nimbus-ai-demos.vercel.app/ask" },
+        { "label": "The audit that found its missing emergency rule (G-02)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/docs/audits/2026-09-01.md" },
+        { "label": "Its history in the changelog", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/CHANGELOG.md" }
       ]
     },
     {
@@ -98,34 +109,40 @@
       "name": "Voice interface",
       "reality": "real",
       "status": "production",
-      "purpose": "Lets a visitor speak a question instead of typing it. The browser records a short clip, the server transcribes it through the model provider behind a short-lived page token, the transcript enters the chat as ordinary visitor text, and replies can be read aloud by the browser's own speech synthesis.",
-      "plain": "You can talk to the assistants instead of typing. Your voice clip is turned into text by the server and then thrown away; reading answers aloud happens inside your own browser.",
+      "purpose": "Lets a visitor speak a question instead of typing it. The browser records a short clip, the server has it written down by the model provider behind a short-lived page token, and the text enters the chat as ordinary visitor text.",
+      "plain": "You can talk to the agent instead of typing. Your voice clip is turned into text by the server and then thrown away.",
       "users": "Public visitors to the demo site who choose the microphone option",
-      "data_classes": ["public", "voice-audio", "support-conversation", "sales-conversation"],
+      "data_classes": ["public", "voice-audio", "support-conversation"],
       "vendor": "Google",
-      "model": "gemini-3.5-flash-lite for speech-to-text, falling back to gemini-2.5-flash-lite; browser speech synthesis for playback",
+      "model": "gemini-3.5-flash-lite for speech-to-text, falling back to gemini-2.5-flash-lite",
       "hosting": "Vercel serverless (Node function, POST /api/transcribe) with the token issued by GET /api/health",
       "runtime": [
         { "action": "Transcribe a short voice clip to text", "allowed": true, "guard": "requires the x-demo-token issued by GET /api/health (15-minute expiry); clip capped at about 15 seconds; 10 requests per 5 minutes per visitor and 150 per day per warm instance", "approver": "none", "logged": false },
-        { "action": "Store, replay, or reuse audio", "allowed": false, "guard": "audio is held in memory, sent to the provider once with temperature 0, and discarded; no storage path exists in the handler", "approver": "none", "logged": false },
-        { "action": "Read a reply aloud", "allowed": true, "guard": "browser speech synthesis in the visitor's browser, switched on after a spoken question and toggled by the visitor; no server call and no audio leaves the device", "approver": "none", "logged": false },
+        { "action": "Store, replay, or reuse audio", "allowed": false, "guard": "audio is held in memory, sent to the provider once, and discarded; no storage path exists in the handler", "approver": "none", "logged": false },
         { "action": "Serve as an anonymous speech-to-text service", "allowed": false, "guard": "401 without a valid token; the token is an HMAC of a timestamp keyed from the deployment secret, so it cannot be minted without the page", "approver": "none", "logged": false },
         { "action": "Echo provider errors to the browser", "allowed": false, "guard": "fixed error copy (transcription unavailable, provider rate limited); provider status logged server-side only", "approver": "none", "logged": false }
       ],
-      "human_oversight": "The transcript is sent to the chat as the visitor's own message and shown on screen, so the person sees exactly what was heard and can correct it in the next turn; recording stops automatically at 15 seconds or on a second tap. Everything downstream inherits the support and sales assistant guards, including the hand-off path. The Platform Lead reviews the voice ceilings and the token lifetime with each release.",
+      "human_oversight": "The transcript is sent to the chat as the visitor's own message and shown on screen, so the person sees exactly what was heard and can correct it in the next turn; recording stops automatically at 15 seconds or on a second tap. Everything downstream inherits the support agent's guards, including the hand-off path. The Platform Lead reviews the voice ceilings and the token lifetime with each release.",
       "logging": "Audio is never written to disk or storage; the handler forwards the clip to the provider once and returns the text. Transcripts are not logged. Server-side logs carry only the model name and provider status code on failure. The microphone permission is scoped to the site by the Permissions-Policy header. Fair use: 10 voice requests per 5 minutes per visitor keyed on the platform client IP, 150 per day per warm instance.",
       "kill_switch": "Remove the API_KEY environment variable in the Vercel project and redeploy. GET /api/health then returns ok false and stops issuing the page token, so POST /api/transcribe refuses every request, and the page shows an unavailable state for chat and voice together. Owner role: Platform Lead.",
       "owner_role": "Platform Lead",
       "review_cadence_days": 180,
-      "last_reviewed": "2026-09-01",
+      "last_reviewed": "2026-12-29",
       "airmf": {
         "govern": "The voice endpoint was an undocumented anonymous speech-to-text service until audit finding G-20; it is now documented here, gated behind a page token, and owned by the Platform Lead.",
-        "map": "This entry records the exact data path: browser recording, one server-side provider call, no storage, and browser-only playback.",
-        "measure": "The endpoint gate asserts 401 without a token and 200 with one, plus the lower voice ceiling; the UI gate exercises the page under the deploy headers including the microphone Permissions-Policy.",
+        "map": "This entry records the exact data path: browser recording, one server-side provider call and no storage.",
+        "measure": "Tests assert that a missing, broken or expired token is refused without a crash, that only WAV audio is read, and that a spoken question reaches the chat in a real browser.",
         "manage": "The daily ceiling was lowered from 300 to 150 per instance after the audit, and the shared kill switch stops token issuance and transcription in one step."
       },
-      "traiga": { "applies": true, "defense": "NIST AI RMF alignment documented in this inventory: data path, caps, token control, and test gates are recorded and linked to the source.", "status": "aligned" },
-      "eu_ai_act": { "class": "limited risk (Article 50 transparency)", "note": "The voice feature is an input and output path for the two chat assistants, which disclose that they are AI; the transcript appears on screen as the visitor's own message so nothing is hidden from the person." },
+      "traiga": {
+        "applies": true,
+        "defense": "NIST AI RMF alignment documented in this inventory: data path, caps, token control, and test gates are recorded and linked to the source.",
+        "status": "aligned"
+      },
+      "eu_ai_act": {
+        "class": "limited risk (Article 50 transparency)",
+        "note": "The voice feature is another way to ask the support agent, which says that it is an AI; the text appears on screen as the visitor's own message, so nothing is hidden from the person."
+      },
       "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-RS-04"],
       "linked_risks": ["R-03", "R-05", "R-08"],
       "evidence_links": [
@@ -134,7 +151,7 @@
         { "label": "Health endpoint (issues the page token)", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/api/health.js" },
         { "label": "Token and client IP helpers", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/lib/security.mjs" },
         { "label": "Deploy headers including Permissions-Policy", "url": "https://github.com/TC26-max/Service_Agents_Demo/blob/main/backend/vercel.json" },
-        { "label": "Tested page (finding G-20)", "url": "https://nimbus-ai-demos.vercel.app/#tested" }
+        { "label": "The record (finding G-20)", "url": "https://nimbus-ai-demos.vercel.app/evidence#log" }
       ]
     },
     {
@@ -168,8 +185,15 @@
         "measure": "The quarterly shadow AI review over expense and SaaS discovery data is the only measurement in place; usage and prompt-quality metrics are not collected.",
         "manage": "Unapproved tools are removed on discovery and the finding goes to the risk register; the kill switch is the identity provider."
       },
-      "traiga": { "applies": true, "defense": "NIST AI RMF alignment documented in this inventory, with a recorded gap: the shadow AI discovery review is quarterly rather than continuous and no output monitoring exists for internal tools (see NC-PR-22, status partial).", "status": "gap" },
-      "eu_ai_act": { "class": "minimal risk", "note": "Internal productivity tools that do not interact with customers as an AI system carry no Article 50 transparency duty; the general-purpose model obligations sit with the vendors." },
+      "traiga": {
+        "applies": true,
+        "defense": "NIST AI RMF alignment documented in this inventory, with a recorded gap: the shadow AI discovery review is quarterly rather than continuous and no output monitoring exists for internal tools (see NC-PR-22, status partial).",
+        "status": "gap"
+      },
+      "eu_ai_act": {
+        "class": "minimal risk",
+        "note": "Internal productivity tools that do not interact with customers as an AI system carry no Article 50 transparency duty; the general-purpose model obligations sit with the vendors."
+      },
       "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-19", "NC-PR-22", "NC-RS-04"],
       "linked_risks": ["R-08", "R-09"],
       "evidence_links": [
@@ -208,8 +232,15 @@
         "measure": "The site's own Tested page carries injection, invented-ID, cap, and same-origin test cases for the mapper, run by the gates on every push.",
         "manage": "Invalid IDs are dropped server-side, the keyword-only fallback keeps the feature honest without a key, and the kill switch is the same key removal used for the assistants."
       },
-      "traiga": { "applies": true, "defense": "NIST AI RMF alignment documented in this inventory: the allow-listed output, the untrusted input wrapper, the analyst confirmation step, and the tests are recorded and linked.", "status": "aligned" },
-      "eu_ai_act": { "class": "minimal risk", "note": "A decision-support tool for the site's own analyst; it interacts with visitors only through a labelled proposal, and the label states that the proposal is AI-generated." },
+      "traiga": {
+        "applies": true,
+        "defense": "NIST AI RMF alignment documented in this inventory: the allow-listed output, the untrusted input wrapper, the analyst confirmation step, and the tests are recorded and linked.",
+        "status": "aligned"
+      },
+      "eu_ai_act": {
+        "class": "minimal risk",
+        "note": "A decision-support tool for the site's own analyst; it interacts with visitors only through a labelled proposal, and the label states that the proposal is AI-generated."
+      },
       "linked_controls": ["NC-GV-07", "NC-GV-08", "NC-PR-10", "NC-PR-14", "NC-PR-17", "NC-PR-18", "NC-PR-19", "NC-PR-20", "NC-PR-21", "NC-DE-05", "NC-RS-04"],
       "linked_risks": ["R-02", "R-03", "R-05", "R-08", "R-15"],
       "evidence_links": [

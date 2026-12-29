@@ -143,7 +143,7 @@
     {
       "term": "Prompt injection",
       "plain": "Tricking an AI assistant by hiding instructions inside text it reads, such as a pasted document or an edited knowledge base passage.",
-      "more": "The defense is to treat all visitor text as data: cap it, label it untrusted in the prompt, keep the persona server-owned, and validate outputs against an allow-list. The visitor-editable knowledge base on the assistants was an injection channel until edits were capped and labelled."
+      "more": "The defense is to treat all visitor text as data: cap it, label it untrusted in the prompt, keep the persona server-owned, and validate outputs against an allow-list. A planted note once made the Nimbus agent ask for card numbers; edits are now capped, labelled and checked, and visitors can plant their own to try."
     },
     {
       "term": "Denial of wallet",
@@ -158,7 +158,7 @@
     {
       "term": "Human oversight",
       "plain": "Making sure a person stays responsible for what an AI system does, and can step in.",
-      "more": "For the assistants, every escalation ends with a human by email and the model cannot take actions; for the control mapper, output is labelled AI-proposed, analyst confirms. The inventory records the oversight arrangement per system."
+      "more": "For the support agent, a refund over $100 waits for a person and anyone can ask for one; for the control mapper, output is labelled AI-proposed, analyst confirms. The inventory records the oversight arrangement per system."
     },
     {
       "term": "Model change management",
@@ -173,7 +173,7 @@
     {
       "term": "Content security policy",
       "plain": "A setting a website sends to browsers that lists exactly which scripts and resources are allowed to run on the page.",
-      "more": "This site and the assistants pin the SHA-256 hash of each inline script in the CSP header, generated at build so it cannot drift from the page. It blocks most cross-site scripting and unauthorized framing."
+      "more": "This site pins the SHA-256 hash of each inline script in the CSP header, generated at build so it cannot drift from the page. The support agent's site goes further and has no inline scripts at all. It blocks most cross-site scripting and unauthorized framing."
     },
     {
       "term": "HSTS",

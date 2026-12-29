@@ -40,12 +40,12 @@
       "id": "EX-04",
       "control_id": "NC-DE-04",
       "title": "No server-side aggregation of AI assistant metrics, by privacy design",
-      "plain": "The assistants show their own answer, refusal and hand-off counts on the page, but Nimbus does not collect those numbers centrally, because doing so would mean recording something about each conversation. Attack testing covers the gap for now.",
-      "reason": "The public assistants process conversations in memory only and store no transcripts (NC-PR-14). Session metrics are computed in the visitor's browser and are not sent to a server, so the monthly drift review works from test runs rather than production aggregates. Adding a privacy-preserving counter (counts only, no content) is planned but has not been designed or reviewed yet.",
+      "plain": "Nimbus publishes how its agent does in nightly attacks and weekly questions, but it doesn't count what happens in visitors' own conversations, because doing so would mean recording something about each one. Attack testing covers the gap.",
+      "reason": "The public agent keeps conversations in memory only and stores no transcripts (NC-PR-14). The drift review works from the published test runs rather than from visitors' conversations. A counter that keeps totals and no content is built and waits for a database.",
       "risk_accepted_by_role": "Product Lead",
       "opened": "2026-09-01",
       "expires": "2027-02-28",
-      "compensating": "Adversarial testing before release and after any model change, covering prompt injection, false authority, policy abuse, data exfiltration and phantom action claims (NC-DE-05); a public findings register with a gate per finding (NC-ID-06); the monthly review runs the gold-set evaluation and the endpoint gate against the live model as a proxy for drift (NC-PR-20).",
+      "compensating": "The live agent is attacked every night and scored by a separate judge (NC-DE-05); a public record lists every problem with its fix (NC-ID-06); 124 questions are asked every week and scored by code as a check for drift (NC-PR-20).",
       "reality": "simulated"
     }
   ]
