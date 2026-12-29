@@ -1,7 +1,7 @@
 {
   "name": "Nimbus Trust Center",
   "tagline": "Continuous assurance for a simulated company: real controls, live evidence, governed AI.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "live_url": "https://nimbus-trust-center.vercel.app",
   "repo_url": "https://github.com/TC26-max/Nimbus_Trust_Center",
   "attribution": "Emilio Rigales",

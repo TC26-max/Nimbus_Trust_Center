@@ -117,6 +117,8 @@ if (ev) {
 }
 const gold = JSON.parse(read("eval/mapper-gold.json")).items;
 check(gold.length >= 50 && gold.every(g => g.expected.every(id => controls.some(c => c.id === id))), "gold set has 50+ items and every expected id exists");
+const flows = fs.readdirSync(R(".github/workflows")).map(f => read(".github/workflows/" + f));
+check(flows.every(y => [...y.matchAll(/uses: (\S+)/g)].every(m => /@[0-9a-f]{40}$/.test(m[1])) && /^permissions:/m.test(y)), "every workflow pins its actions to a commit and says what access it needs");
 check(fs.existsSync(R(".github/workflows/evidence.yml")) && /skip ci/.test(read(".github/workflows/evidence.yml")), "evidence workflow commits with [skip ci]");
 
 done();

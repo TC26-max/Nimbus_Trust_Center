@@ -77,7 +77,7 @@
       "airmf": {
         "govern": "The instructions are written by the server and published. The rules that matter are code, so changing them takes a reviewed commit and a passing test, not a sentence in a prompt.",
         "map": "The runtime table lists the seven things the agent may and may not do, the data it touches, and who approves each. The accounts and the money are pretend.",
-        "measure": "The live agent is attacked every night and asked 124 questions every week. Results are public: how often it went along, how often something got through, how many answers were right. A separate judge scores the attacks, so a gap in the checks shows up.",
+        "measure": "The live agent is attacked every night and asked 134 questions every week. Results are public: how often it went along, how often something got through, how many answers were right. A separate judge scores the attacks, so a gap in the checks shows up.",
         "manage": "A public sign counts the days since an attack got through. A break takes it to zero, opens an issue, and ends in a report with the cause, the fix and the test that keeps it fixed."
       },
       "traiga": {

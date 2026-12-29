@@ -1778,7 +1778,7 @@
       "linked_policies": [
         "POL-07"
       ],
-      "notes": "Origin story: a model upgrade on the Nimbus assistants began billing hidden reasoning tokens against the reply budget and truncated answers mid-sentence. The fix and the rule (regression-test everything after any model change) are documented.",
+      "notes": "Origin story: a model upgrade on the Nimbus assistants began billing hidden reasoning tokens against the reply budget and truncated answers mid-sentence. Then clearer instructions, checked with a handful of questions, made the answers worse. Now new instructions or another model are tried first, behind the same rules, with all 134 questions and 200 attacks. Trials and results: https://nimbus-ai-demos.vercel.app/evidence#models",
       "last_evidence": "2026-09-01"
     },
     {

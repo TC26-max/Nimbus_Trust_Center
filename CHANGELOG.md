@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (2026-12-29)
+
+- Change management for the AI (NC-PR-20) says how a change is tried before customers get it, and links to the results.
+- The workflows pin their actions to a commit, and Dependabot proposes updates every week. The two test packages are up to date.
+
 ## 1.2.1 (2026-12-29)
 
 - The page no longer asks for a visitor counter that was never switched on. That request failed on every visit.
