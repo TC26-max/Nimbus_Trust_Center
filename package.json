@@ -1,6 +1,6 @@
 {
   "name": "nimbus-trust-center",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "Nimbus Trust Center: a continuous-assurance GRC control room for a simulated company. Single generated page, one serverless function, a daily evidence job, gated and versioned.",

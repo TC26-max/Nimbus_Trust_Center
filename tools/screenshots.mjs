@@ -20,7 +20,6 @@ const server = http.createServer((req, res) => {
   for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
   if (url.pathname === "/api/health") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ ok: true, version: "shots", provider: "gemini", model: "gemini-3.5-flash-lite", mapper: "ai", limits: {} })); return; }
   if (url.pathname === "/api/map") { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ version: "shots", method: "ai", model: "gemini-3.5-flash-lite", truncated: false, shortlist: ["NC-PR-05", "NC-PR-04", "NC-PR-01"], proposals: [{ id: "NC-PR-05", title: "Non-human identity inventory and credential rotation", rationale: "The question asks about rotation of service credentials, which this control defines.", confidence: "high" }, { id: "NC-PR-04", title: "Secrets held server-side, never in client code or the repository", rationale: "Storage of API keys is covered by the server-side secrets control.", confidence: "medium" }], note: "AI-proposed, analyst confirms." })); return; }
-  if (url.pathname === "/_vercel/insights/script.js") { res.setHeader("Content-Type", "application/javascript"); res.end("/* analytics stub */"); return; }
   let p = url.pathname === "/" ? "/index.html" : url.pathname;
   const f = R("backend" + p);
   if (fs.existsSync(f) && fs.statSync(f).isFile()) { res.setHeader("Content-Type", types[path.extname(f)] || "application/octet-stream"); res.end(fs.readFileSync(f)); return; }

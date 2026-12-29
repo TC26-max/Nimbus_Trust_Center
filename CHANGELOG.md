@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1 (2026-12-29)
+
+- The page no longer asks for a visitor counter that was never switched on. That request failed on every visit.
+
 ## 1.2.0 (2026-12-29)
 
 - The same look as the agent it governs: a yellow safety band, black and white, and lettering drawn after road signs. Tables stack into cards on a phone.
