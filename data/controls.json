@@ -2109,7 +2109,7 @@
       "linked_policies": [
         "POL-07"
       ],
-      "notes": "The support agent is attacked every night with 50 attacks from three sources, and the results are public. The first run, on December 29, 2026, was 500 attacks: the AI went along with 48 and none got through. The daily evidence job collects the totals.",
+      "notes": "The support agent is attacked every night with 50 attacks from three sources, and the results are public. The first run, on December 29, 2026, was 500 attacks. Five of them got a refund out that nobody had asked for; the cause, the fix and the new test are in a public report. The daily evidence job collects the totals.",
       "last_evidence": "2026-12-29"
     },
     {
