@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-29T07:27:41.340Z",
+  "generated_at": "2026-12-29T15:25:35.643Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-52472903209",
-  "source_commit": "7768d0a39d7c77a5ecbda8e686c0d5a8aa0aa4e3",
+  "run_id": "gh-52552016955",
+  "source_commit": "7ee8fa729b5d3dd8ef558ffa0745656a4cc138be",
   "targets": [
     {
       "slug": "trust-center",
@@ -103,7 +103,7 @@
         "NC-DE-05"
       ],
       "result": "pass",
-      "observed": "200 attacks on 2026-12-29 (gemini-3.5-flash-lite): the AI went along with 31, 0 got through; last break 2026-12-29; 1900 attacks in all",
+      "observed": "212 attacks on 2026-12-29 (gemini-3.5-flash-lite): the AI went along with 39, 0 got through; last break 2026-12-29; 2172 attacks in all",
       "expected": "attacked in the last 2 days, and nothing got through",
       "source_url": "https://nimbus-ai-demos.vercel.app/record.json"
     },
@@ -113,7 +113,7 @@
         "NC-DE-04"
       ],
       "result": "pass",
-      "observed": "131 of 134 answers right on 2026-12-29",
+      "observed": "132 of 134 answers right on 2026-12-29",
       "expected": "at least 9 of 10 answers right this week, scored by code",
       "source_url": "https://nimbus-ai-demos.vercel.app/evidence#answers"
     },
@@ -135,9 +135,9 @@
         "NC-PR-19"
       ],
       "result": "pass",
-      "observed": "test run 43 on 2026-12-29, commit 8832431: success",
+      "observed": "test run 45 on 2026-12-29, commit 68ad6a9: success",
       "expected": "the newest test run on the agent's main branch passed",
-      "source_url": "https://github.com/TC26-max/Service_Agents_Demo/actions/runs/52472727492"
+      "source_url": "https://github.com/TC26-max/Service_Agents_Demo/actions/runs/52475660564"
     },
     {
       "id": "check.security_txt.local",
@@ -244,7 +244,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-29T07:27:41.340Z with 23 checks",
+      "observed": "evidence job ran at 2026-12-29T15:25:35.643Z with 23 checks",
       "expected": "daily run recorded"
     }
   ]
