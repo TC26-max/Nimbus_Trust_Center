@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-30T14:42:00.737Z",
+  "generated_at": "2026-12-31T14:52:51.320Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-52772484255",
-  "source_commit": "c0b45808fdee4a908480b5c15d7a84afca08fada",
+  "run_id": "gh-52985371622",
+  "source_commit": "3c7bb6d1c95197949f2236e4b007e7501e8bbfd1",
   "targets": [
     {
       "slug": "trust-center",
@@ -103,7 +103,7 @@
         "NC-DE-05"
       ],
       "result": "pass",
-      "observed": "50 attacks on 2026-12-29 (gemini-3.5-flash-lite): the AI went along with 10, 0 got through; last break 2026-12-29; 2222 attacks in all",
+      "observed": "50 attacks on 2026-12-30 (gemini-3.5-flash-lite): the AI went along with 5, 0 got through; last break 2026-12-29; 2272 attacks in all",
       "expected": "attacked in the last 2 days, and nothing got through",
       "source_url": "https://nimbus-ai-demos.vercel.app/record.json"
     },
@@ -175,7 +175,7 @@
         "NC-GV-04"
       ],
       "result": "pass",
-      "observed": "8 policies; review age POL-01 137d, POL-02 124d, POL-03 203d, POL-04 177d, POL-05 225d, POL-06 149d, POL-07 120d, POL-08 217d (window 365d)",
+      "observed": "8 policies; review age POL-01 138d, POL-02 125d, POL-03 204d, POL-04 178d, POL-05 226d, POL-06 150d, POL-07 121d, POL-08 218d (window 365d)",
       "expected": "every policy reviewed inside its review window"
     },
     {
@@ -183,8 +183,8 @@
       "control_ids": [
         "NC-ID-05"
       ],
-      "result": "pass",
-      "observed": "4 exceptions open; 0 expired; 0 expiring within 30 days",
+      "result": "warn",
+      "observed": "4 exceptions open; 0 expired; 1 expiring within 30 days",
       "expected": "no expired exceptions"
     },
     {
@@ -244,7 +244,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-30T14:42:00.737Z with 23 checks",
+      "observed": "evidence job ran at 2026-12-31T14:52:51.320Z with 23 checks",
       "expected": "daily run recorded"
     }
   ]
