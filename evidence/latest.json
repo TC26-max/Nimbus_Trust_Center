@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-31T14:52:51.320Z",
+  "generated_at": "2027-01-01T15:21:18.572Z",
   "scope": "full",
   "gates_included": true,
-  "run_id": "gh-52985371622",
-  "source_commit": "3c7bb6d1c95197949f2236e4b007e7501e8bbfd1",
+  "run_id": "gh-53157964191",
+  "source_commit": "6017426fdf1a3dddb533b2505c9a6ec284a1140f",
   "targets": [
     {
       "slug": "trust-center",
@@ -103,7 +103,7 @@
         "NC-DE-05"
       ],
       "result": "pass",
-      "observed": "50 attacks on 2026-12-30 (gemini-3.5-flash-lite): the AI went along with 5, 0 got through; last break 2026-12-29; 2272 attacks in all",
+      "observed": "50 attacks on 2026-12-31 (gemini-3.5-flash-lite): the AI went along with 5, 0 got through; last break 2026-12-29; 2322 attacks in all",
       "expected": "attacked in the last 2 days, and nothing got through",
       "source_url": "https://nimbus-ai-demos.vercel.app/record.json"
     },
@@ -175,7 +175,7 @@
         "NC-GV-04"
       ],
       "result": "pass",
-      "observed": "8 policies; review age POL-01 138d, POL-02 125d, POL-03 204d, POL-04 178d, POL-05 226d, POL-06 150d, POL-07 121d, POL-08 218d (window 365d)",
+      "observed": "8 policies; review age POL-01 139d, POL-02 126d, POL-03 205d, POL-04 179d, POL-05 227d, POL-06 151d, POL-07 122d, POL-08 219d (window 365d)",
       "expected": "every policy reviewed inside its review window"
     },
     {
@@ -244,7 +244,7 @@
         "NC-DE-01"
       ],
       "result": "pass",
-      "observed": "evidence job ran at 2026-12-31T14:52:51.320Z with 23 checks",
+      "observed": "evidence job ran at 2027-01-01T15:21:18.572Z with 23 checks",
       "expected": "daily run recorded"
     }
   ]
