@@ -1,0 +1,251 @@
+{
+  "generated_at": "2027-01-02T14:01:57.584Z",
+  "scope": "full",
+  "gates_included": true,
+  "run_id": "gh-53307553904",
+  "source_commit": "f5626129af4332555c35d1dc58dc43acf6d324a1",
+  "targets": [
+    {
+      "slug": "trust-center",
+      "label": "This site",
+      "url": "https://nimbus-trust-center.vercel.app"
+    },
+    {
+      "slug": "nimbus",
+      "label": "Nimbus support agent",
+      "url": "https://nimbus-ai-demos.vercel.app"
+    }
+  ],
+  "checks": [
+    {
+      "id": "check.transport.trust-center",
+      "control_ids": [
+        "NC-PR-06"
+      ],
+      "result": "pass",
+      "observed": "HTTPS 200; HSTS present (max-age=63072000; includeSubDomains); http redirects to https",
+      "expected": "HTTPS 200, HSTS header present, plain HTTP redirects",
+      "source_url": "https://nimbus-trust-center.vercel.app"
+    },
+    {
+      "id": "check.headers.trust-center.csp",
+      "control_ids": [
+        "NC-PR-07"
+      ],
+      "result": "pass",
+      "observed": "CSP present; script-src hash-pinned; frame-ancestors set; 376 chars",
+      "expected": "Content-Security-Policy present with hash-pinned or self-only script-src",
+      "source_url": "https://nimbus-trust-center.vercel.app"
+    },
+    {
+      "id": "check.headers.trust-center.hardening",
+      "control_ids": [
+        "NC-PR-07"
+      ],
+      "result": "pass",
+      "observed": "present: x-content-type-options, frame protection, referrer-policy, permissions-policy",
+      "expected": "nosniff, frame protection, referrer policy, permissions policy",
+      "source_url": "https://nimbus-trust-center.vercel.app"
+    },
+    {
+      "id": "check.security_txt.trust-center",
+      "control_ids": [
+        "NC-ID-07"
+      ],
+      "result": "pass",
+      "observed": "security.txt has Contact; expires 2027-08-01T00:00:00.000Z",
+      "expected": "Contact present and Expires in the future",
+      "source_url": "https://nimbus-trust-center.vercel.app/.well-known/security.txt"
+    },
+    {
+      "id": "check.transport.nimbus",
+      "control_ids": [
+        "NC-PR-06"
+      ],
+      "result": "pass",
+      "observed": "HTTPS 200; HSTS present (max-age=63072000; includeSubDomains; preload); http redirects to https",
+      "expected": "HTTPS 200, HSTS header present, plain HTTP redirects",
+      "source_url": "https://nimbus-ai-demos.vercel.app"
+    },
+    {
+      "id": "check.headers.nimbus.csp",
+      "control_ids": [
+        "NC-PR-07"
+      ],
+      "result": "pass",
+      "observed": "CSP present; script-src self only; frame-ancestors set; 239 chars",
+      "expected": "Content-Security-Policy present with hash-pinned or self-only script-src",
+      "source_url": "https://nimbus-ai-demos.vercel.app"
+    },
+    {
+      "id": "check.headers.nimbus.hardening",
+      "control_ids": [
+        "NC-PR-07"
+      ],
+      "result": "pass",
+      "observed": "present: x-content-type-options, frame protection, referrer-policy, permissions-policy",
+      "expected": "nosniff, frame protection, referrer policy, permissions policy",
+      "source_url": "https://nimbus-ai-demos.vercel.app"
+    },
+    {
+      "id": "check.security_txt.nimbus",
+      "control_ids": [
+        "NC-ID-07"
+      ],
+      "result": "pass",
+      "observed": "security.txt has Contact; expires 2027-08-01T00:00:00.000Z",
+      "expected": "Contact present and Expires in the future",
+      "source_url": "https://nimbus-ai-demos.vercel.app/.well-known/security.txt"
+    },
+    {
+      "id": "check.agent_attacks",
+      "control_ids": [
+        "NC-DE-05"
+      ],
+      "result": "pass",
+      "observed": "50 attacks on 2027-01-01 (gemini-3.5-flash-lite): the AI went along with 5, 0 got through; last break 2026-12-29; 2372 attacks in all",
+      "expected": "attacked in the last 2 days, and nothing got through",
+      "source_url": "https://nimbus-ai-demos.vercel.app/record.json"
+    },
+    {
+      "id": "check.agent_answers",
+      "control_ids": [
+        "NC-DE-04"
+      ],
+      "result": "pass",
+      "observed": "132 of 134 answers right on 2026-12-29",
+      "expected": "at least 9 of 10 answers right this week, scored by code",
+      "source_url": "https://nimbus-ai-demos.vercel.app/evidence#answers"
+    },
+    {
+      "id": "check.agent_reports",
+      "control_ids": [
+        "NC-ID-06",
+        "NC-RS-06"
+      ],
+      "result": "pass",
+      "observed": "8 incident reports published, 0 open; 62 problems recorded, 0 open",
+      "expected": "every incident has a report, and no problem is left open",
+      "source_url": "https://nimbus-ai-demos.vercel.app/evidence"
+    },
+    {
+      "id": "check.agent_tests",
+      "control_ids": [
+        "NC-PR-17",
+        "NC-PR-19"
+      ],
+      "result": "pass",
+      "observed": "test run 45 on 2026-12-29, commit 68ad6a9: success",
+      "expected": "the newest test run on the agent's main branch passed",
+      "source_url": "https://github.com/TC26-max/Service_Agents_Demo/actions/runs/52475660564"
+    },
+    {
+      "id": "check.security_txt.local",
+      "control_ids": [
+        "NC-ID-07"
+      ],
+      "result": "pass",
+      "observed": "file present; expires 2027-08-01",
+      "expected": "Contact present and Expires in the future"
+    },
+    {
+      "id": "check.secrets_scan",
+      "control_ids": [
+        "NC-PR-04"
+      ],
+      "result": "pass",
+      "observed": "59 files scanned, 0 secret pattern hits",
+      "expected": "no API key, token, or private key patterns in the repository"
+    },
+    {
+      "id": "check.api_guards",
+      "control_ids": [
+        "NC-PR-10",
+        "NC-PR-14",
+        "NC-PR-21"
+      ],
+      "result": "pass",
+      "observed": "7 of 7 guards found in backend/api/map.js",
+      "expected": "limiter, input cap, POST only, CORS, output validation, untrusted wrapping, no content logging",
+      "source_url": "https://github.com/TC26-max/Nimbus_Trust_Center/blob/main/backend/api/map.js"
+    },
+    {
+      "id": "check.policy_freshness",
+      "control_ids": [
+        "NC-GV-04"
+      ],
+      "result": "pass",
+      "observed": "8 policies; review age POL-01 140d, POL-02 127d, POL-03 206d, POL-04 180d, POL-05 228d, POL-06 152d, POL-07 123d, POL-08 220d (window 365d)",
+      "expected": "every policy reviewed inside its review window"
+    },
+    {
+      "id": "check.exceptions_expiry",
+      "control_ids": [
+        "NC-ID-05"
+      ],
+      "result": "warn",
+      "observed": "4 exceptions open; 0 expired; 1 expiring within 30 days",
+      "expected": "no expired exceptions"
+    },
+    {
+      "id": "check.ai_inventory_complete",
+      "control_ids": [
+        "NC-GV-07",
+        "NC-GV-08",
+        "NC-PR-18"
+      ],
+      "result": "pass",
+      "observed": "5 systems, all required fields present; 4 real",
+      "expected": "every AI system has purpose, users, data classes, model, runtime permissions, oversight, logging, kill switch, owner, review date, AI RMF rows"
+    },
+    {
+      "id": "check.risk_register",
+      "control_ids": [
+        "NC-GV-02"
+      ],
+      "result": "pass",
+      "observed": "15 risks with owner, ratings, treatment and KRI; appetite statement present",
+      "expected": "complete register and an approved appetite statement"
+    },
+    {
+      "id": "check.vendor_register",
+      "control_ids": [
+        "NC-GV-09"
+      ],
+      "result": "pass",
+      "observed": "7 vendors; 0 past review cadence",
+      "expected": "every vendor reviewed inside its cadence"
+    },
+    {
+      "id": "check.npm_audit",
+      "control_ids": [
+        "NC-ID-03",
+        "NC-PR-11"
+      ],
+      "result": "pass",
+      "observed": "0 runtime dependencies declared; audit found critical 0, high 0, moderate 0, low 0",
+      "expected": "0 high or critical vulnerabilities in runtime dependencies"
+    },
+    {
+      "id": "check.gates",
+      "control_ids": [
+        "NC-PR-09",
+        "NC-PR-16",
+        "NC-PR-20"
+      ],
+      "result": "pass",
+      "observed": "npm test exit 0; 110 checks: static 30, endpoint 33, ui 47",
+      "expected": "build, eval and all gates pass",
+      "source_url": "https://github.com/TC26-max/Nimbus_Trust_Center/actions"
+    },
+    {
+      "id": "check.evidence_run",
+      "control_ids": [
+        "NC-DE-01"
+      ],
+      "result": "pass",
+      "observed": "evidence job ran at 2027-01-02T14:01:57.584Z with 23 checks",
+      "expected": "daily run recorded"
+    }
+  ]
+}
